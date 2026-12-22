@@ -21,4 +21,6 @@ jobs:
             zip unzip file libsdl2-dev libfreetype-dev libharfbuzz-dev libfontconfig-dev libicu-dev liblzo2-dev \
             liblzma-dev libpng-dev zlib1g-dev libcurl4-openssl-dev libfluidsynth-dev libopusfile-dev
       - uses: actions/checkout@v4
+      # The container's user differs from the checkout's owner; OpenTTD reads its version from git.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: scripts/warpzone/build-release.sh linux

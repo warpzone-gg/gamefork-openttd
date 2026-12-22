@@ -81,7 +81,7 @@ sdl2_source() {
 host_tools() {
 	if [ ! -f build/host/strgen.cmake ] && [ ! -f build/linux/strgen.cmake ]; then
 		cmake -S . -B build/host -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPTION_TOOLS_ONLY=ON >/dev/null
-		cmake --build build/host -j"$J" --target tools
+		cmake --build build/host -j"$J" --target tools >&2
 	fi
 	if [ -f build/host/strgen.cmake ]; then echo "$P/build/host"; else echo "$P/build/linux"; fi
 }

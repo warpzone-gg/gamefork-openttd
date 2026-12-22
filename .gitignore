@@ -13,3 +13,4 @@ docs/source/*
 /dist/
 /scratch/
 /.deps/
+/.handoff.md
