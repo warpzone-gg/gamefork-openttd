@@ -127,7 +127,7 @@ windows)
 	PFX=$D/win-prefix TC=$P/scripts/warpzone/mingw-toolchain.cmake
 	if [ ! -f "$PFX/lib/liblzo2.a" ]; then
 		WB=$D/win-build; rm -rf "$WB"; mkdir -p "$WB" "$PFX"
-		tar -C "$WB" -xzf "$(fetch https://zlib.net/fossils/zlib-1.3.1.tar.gz 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23)"
+		tar -C "$WB" -xzf "$(fetch https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23)"
 		tar -C "$WB" -xzf "$(fetch https://github.com/tukaani-project/xz/releases/download/v5.6.3/xz-5.6.3.tar.gz b1d45295d3f71f25a4c9101bd7c8d16cb56348bbef3bbc738da0351e17c73317)"
 		tar -C "$WB" -xJf "$(fetch https://download.sourceforge.net/libpng/libpng-1.6.44.tar.xz 60c4da1d5b7f0aa8d158da48e8f8afa9773c1c8baa5d21974df61f1886b8ce8e)"
 		tar -C "$WB" -xzf "$(fetch https://www.oberhumer.com/opensource/lzo/download/lzo-2.10.tar.gz c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072)"
@@ -270,7 +270,7 @@ portmaster)
 		cmake --install "$B/build-$n" >/dev/null
 		touch "$B/$n.done"
 	}
-	dep zlib "$(fetch https://zlib.net/fossils/zlib-1.3.1.tar.gz 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23)" -DZLIB_BUILD_EXAMPLES=OFF
+	dep zlib "$(fetch https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23)" -DZLIB_BUILD_EXAMPLES=OFF
 	rm -f "$PREFIX"/lib/libz.so*  # static only
 	dep xz "$(fetch https://github.com/tukaani-project/xz/releases/download/v5.6.3/xz-5.6.3.tar.gz b1d45295d3f71f25a4c9101bd7c8d16cb56348bbef3bbc738da0351e17c73317)" \
 		-DBUILD_SHARED_LIBS=OFF -DXZ_TOOL_XZ=OFF -DXZ_TOOL_XZDEC=OFF -DXZ_TOOL_LZMADEC=OFF -DXZ_TOOL_LZMAINFO=OFF -DXZ_TOOL_SCRIPTS=OFF \
