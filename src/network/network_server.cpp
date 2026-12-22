@@ -24,6 +24,7 @@
 #include "../company_func.h"
 #include "../company_gui.h"
 #include "../company_cmd.h"
+#include "../warpzone_seats.h"
 #include "../roadveh.h"
 #include "../order_backup.h"
 #include "../core/pool_func.hpp"
@@ -249,6 +250,11 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::CloseConnection(NetworkRecvSta
 		std::string client_name = this->GetClientName();
 
 		NetworkTextMessage(NETWORK_ACTION_LEAVE, CC_DEFAULT, false, client_name, "", STR_NETWORK_ERROR_CLIENT_CONNECTION_LOST);
+
+		/* Warpzone: a player who lost the connection pauses the game until they are back. */
+		if (this->status == STATUS_ACTIVE && this->GetInfo() != nullptr) {
+			WarpzoneServerClientDropped(client_name, Company::IsValidID(this->GetInfo()->client_playas));
+		}
 
 		/* Inform other clients of this... strange leaving ;) */
 		for (NetworkClientSocket *new_cs : NetworkClientSocket::Iterate()) {
@@ -1014,6 +1020,7 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::Receive_CLIENT_MAP_OK(Packet &
 
 		NetworkTextMessage(NETWORK_ACTION_JOIN, CC_DEFAULT, false, client_name, "", this->client_id);
 		InvalidateWindowData(WC_CLIENT_LIST, 0);
+		WarpzoneServerClientJoined(client_name); // Warpzone: back after a lost connection
 
 		Debug(net, 3, "[{}] Client #{} ({}) joined as {}", ServerNetworkGameSocketHandler::GetName(), this->client_id, this->GetClientIP(), client_name);
 

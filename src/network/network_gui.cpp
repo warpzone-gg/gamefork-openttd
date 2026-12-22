@@ -1212,6 +1212,12 @@ static void ShowNetworkStartServerWindow()
 	new NetworkStartServerWindow(_network_start_server_window_desc);
 }
 
+/** Warpzone: "Host" in the Online window and the launcher's host button open OpenTTD's own server setup. */
+void WarpzoneShowStartServer()
+{
+	ShowNetworkStartServerWindow();
+}
+
 /* The window below gives information about the connected clients
  * and also makes able to kick them (if server) and stuff like that. */
 

@@ -46,6 +46,8 @@
 
 #include "table/strings.h"
 
+#include "../warpzone_seats.h"
+
 #include "../safeguards.h"
 
 #ifdef DEBUG_DUMP_COMMANDS
@@ -752,6 +754,7 @@ public:
 	{
 		Debug(net, 9, "Client::OnFailure(): connection_string={}", this->connection_string);
 
+		if (WarpzoneClientRejoinFailed()) return; // Warpzone: trying again in a moment
 		ShowNetworkError(STR_NETWORK_ERROR_NOCONNECTION);
 	}
 

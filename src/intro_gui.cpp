@@ -35,6 +35,15 @@
 #include "vehicle_base.h"
 #include <regex>
 
+#include "dropdown_type.h"
+#include "dropdown_func.h"
+#include "warpzone_kit.h"
+#include "warpzone_sync.h"
+#include "warpzone_warp.h"
+#include "warpzone_replay.h"
+void ShowWarpzoneFriends(); // warpzone_social.cpp
+#include "warpzone_online.h"
+
 #include "widgets/intro_widget.h"
 
 #include "table/strings.h"
@@ -291,9 +300,113 @@ struct SelectGameWindow : public Window {
 		if (changed) this->ReInit(0, 0, this->flags.Test(WindowFlag::Centred));
 	}
 
+#ifdef WITH_WARPZONE_KIT
+	/* Warpzone: the account picker, the first option of the (only) seat. */
+	static constexpr int WZ_LINK = 1000; ///< Dropdown value of "Enter link code".
+	static constexpr int WZ_NEW = 1001; ///< Dropdown value of "New account".
+	enum class WzQuery : uint8_t { None, New, Link, Rename };
+	WzQuery wz_query = WzQuery::None;
+	std::string wz_rename_id; ///< The account whose taken name is replaced.
+	std::vector<WarpzoneAccount> wz_accounts; ///< As shown in the dropdown.
+
+	static std::string WzLabel(const WarpzoneAccount &a)
+	{
+		if (a.name.empty()) return GetString(STR_WARPZONE_ACCOUNT_UNNAMED);
+		if (a.conflict) return GetString(STR_WARPZONE_ACCOUNT_CONFLICT, a.name);
+		if (a.pending) return GetString(STR_WARPZONE_ACCOUNT_PENDING, a.name);
+		return a.name;
+	}
+
+	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
+	{
+		if (widget == WID_SGI_WARPZONE_ACCOUNT) {
+			for (const auto &a : WarpzoneAccounts()) {
+				if (a.id == WarpzoneCurrentAccount()) return GetString(STR_WARPZONE_ACCOUNT, WzLabel(a));
+			}
+			return GetString(STR_WARPZONE_ACCOUNT, GetString(STR_WARPZONE_ACCOUNT_UNNAMED));
+		}
+		return this->Window::GetWidgetString(widget, stringid);
+	}
+
+	void WzShowAccounts()
+	{
+		this->wz_accounts = WarpzoneAccounts();
+		DropDownList list;
+		int selected = -1;
+		for (int i = 0; i < static_cast<int>(this->wz_accounts.size()); i++) {
+			list.push_back(MakeDropDownListStringItem(WzLabel(this->wz_accounts[i]), i));
+			if (this->wz_accounts[i].id == WarpzoneCurrentAccount()) selected = i;
+		}
+		list.push_back(MakeDropDownListDividerItem());
+		list.push_back(MakeDropDownListStringItem(STR_WARPZONE_ACCOUNT_LINK, WZ_LINK));
+		list.push_back(MakeDropDownListStringItem(STR_WARPZONE_ACCOUNT_NEW, WZ_NEW));
+		ShowDropDownList(this, std::move(list), selected, WID_SGI_WARPZONE_ACCOUNT);
+	}
+
+	void OnDropdownSelect(WidgetID widget, int index, int) override
+	{
+		if (widget != WID_SGI_WARPZONE_ACCOUNT) return;
+		if (index == WZ_NEW) {
+			this->wz_query = WzQuery::New;
+			ShowQueryString({}, STR_WARPZONE_ACCOUNT_NEW_CAPTION, 17, this, CS_ALPHANUMERAL, {});
+		} else if (index == WZ_LINK) {
+			this->wz_query = WzQuery::Link;
+			ShowQueryString({}, STR_WARPZONE_ACCOUNT_LINK_CAPTION, 33, this, CS_ALPHANUMERAL, {});
+		} else if (index >= 0 && index < static_cast<int>(this->wz_accounts.size())) {
+			const WarpzoneAccount &a = this->wz_accounts[index];
+			if (!WarpzoneSelectAccount(a.id)) {
+				ShowErrorMessage(GetEncodedString(STR_WARPZONE_ACCOUNT_ERROR, std::string{"save folder"}), {}, WL_ERROR);
+			} else if (a.conflict) {
+				/* Its name was taken meanwhile: ask for another. */
+				this->wz_query = WzQuery::Rename;
+				this->wz_rename_id = a.id;
+				ShowQueryString(a.name, STR_WARPZONE_ACCOUNT_RENAME_CAPTION, 17, this, CS_ALPHANUMERAL, {});
+			}
+		}
+		this->SetDirty();
+	}
+
+	void OnQueryTextFinished(std::optional<std::string> str) override
+	{
+		WzQuery q = this->wz_query;
+		this->wz_query = WzQuery::None;
+		if (!str.has_value() || str->empty()) return;
+		std::string err;
+		switch (q) {
+			case WzQuery::New: err = WarpzoneCreateAccount(*str); break;
+			case WzQuery::Link: err = WarpzoneLinkAccount(*str); break;
+			case WzQuery::Rename: err = WarpzoneRenameAccount(this->wz_rename_id, *str); break;
+			case WzQuery::None: return;
+		}
+		if (!err.empty()) ShowErrorMessage(GetEncodedString(STR_WARPZONE_ACCOUNT_ERROR, err), {}, WL_ERROR);
+		this->SetDirty();
+	}
+#endif /* WITH_WARPZONE_KIT */
+
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
 		switch (widget) {
+#ifdef WITH_WARPZONE_KIT
+			case WID_SGI_WARPZONE_ACCOUNT:
+				this->WzShowAccounts();
+				break;
+			case WID_SGI_WARPZONE_WARP:
+				_is_network_server = false;
+				WarpzoneWarpFromMenu();
+				break;
+			case WID_SGI_WARPZONE_FRIENDS:
+				ShowWarpzoneFriends();
+				break;
+			case WID_SGI_WARPZONE_REPLAYS:
+				ShowWarpzoneReplays();
+				break;
+			case WID_SGI_WARPZONE_ONLINE:
+				ShowWarpzoneOnline();
+				break;
+			case WID_SGI_WARPZONE_MODS:
+				ShowWarpzoneMods();
+				break;
+#endif
 			case WID_SGI_GENERATE_GAME:
 				_is_network_server = false;
 				if (_ctrl_pressed) {
@@ -347,6 +460,13 @@ static constexpr std::initializer_list<NWidgetPart> _nested_select_game_widgets 
 	NWidget(WWT_PANEL, COLOUR_BROWN),
 		NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_wide, 0), SetPadding(WidgetDimensions::unscaled.sparse),
 
+#ifdef WITH_WARPZONE_KIT
+			/* Warpzone: who plays (the seat's account) */
+			NWidget(WWT_DROPDOWN, COLOUR_ORANGE, WID_SGI_WARPZONE_ACCOUNT), SetToolbarMinimalSize(1), SetStringTip(STR_WARPZONE_ACCOUNT, STR_WARPZONE_ACCOUNT_TOOLTIP), SetFill(1, 0),
+			/* Warpzone: warp mode, straight into the last game */
+			NWidget(WWT_PUSHTXTBTN, COLOUR_YELLOW, WID_SGI_WARPZONE_WARP), SetToolbarMinimalSize(1), SetStringTip(STR_WARPZONE_WARP_BUTTON, STR_WARPZONE_WARP_BUTTON_TOOLTIP), SetFill(1, 0),
+#endif
+
 			/* Single player */
 			NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
 				NWidget(WWT_PUSHIMGTEXTBTN, COLOUR_ORANGE, WID_SGI_GENERATE_GAME), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_LANDSCAPING, STR_INTRO_NEW_GAME, STR_INTRO_TOOLTIP_NEW_GAME), SetAlignment(SA_LEFT | SA_VERT_CENTER), SetFill(1, 0),
@@ -359,6 +479,11 @@ static constexpr std::initializer_list<NWidgetPart> _nested_select_game_widgets 
 			/* Multi player */
 			NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
 				NWidget(WWT_PUSHIMGTEXTBTN, COLOUR_ORANGE, WID_SGI_PLAY_NETWORK), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_COMPANY_GENERAL, STR_INTRO_MULTIPLAYER, STR_INTRO_TOOLTIP_MULTIPLAYER), SetAlignment(SA_LEFT | SA_VERT_CENTER), SetFill(1, 0),
+#ifdef WITH_WARPZONE_KIT
+				NWidget(WWT_PUSHIMGTEXTBTN, COLOUR_ORANGE, WID_SGI_WARPZONE_ONLINE), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_COMPANY_GENERAL, STR_WARPZONE_ONLINE_BUTTON, STR_WARPZONE_ONLINE_BUTTON_TOOLTIP), SetAlignment(SA_LEFT | SA_VERT_CENTER), SetFill(1, 0),
+				NWidget(WWT_PUSHIMGTEXTBTN, COLOUR_ORANGE, WID_SGI_WARPZONE_FRIENDS), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_COMPANY_LIST, STR_WARPZONE_FRIENDS_BUTTON, STR_WARPZONE_FRIENDS_BUTTON_TOOLTIP), SetAlignment(SA_LEFT | SA_VERT_CENTER), SetFill(1, 0),
+				NWidget(WWT_PUSHIMGTEXTBTN, COLOUR_ORANGE, WID_SGI_WARPZONE_REPLAYS), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_SHOW_ROUTES, STR_WARPZONE_REPLAYS_BUTTON, STR_WARPZONE_REPLAYS_BUTTON_TOOLTIP), SetAlignment(SA_LEFT | SA_VERT_CENTER), SetFill(1, 0),
+#endif
 			EndContainer(),
 
 			NWidget(NWID_SELECTION, INVALID_COLOUR, WID_SGI_BASESET_SELECTION),
@@ -377,6 +502,9 @@ static constexpr std::initializer_list<NWidgetPart> _nested_select_game_widgets 
 			NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
 				NWidget(WWT_PUSHIMGTEXTBTN, COLOUR_ORANGE, WID_SGI_OPTIONS), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_SETTINGS, STR_INTRO_GAME_OPTIONS, STR_INTRO_TOOLTIP_GAME_OPTIONS), SetAlignment(SA_LEFT | SA_VERT_CENTER), SetFill(1, 0),
 				NWidget(WWT_PUSHIMGTEXTBTN, COLOUR_ORANGE, WID_SGI_CONTENT_DOWNLOAD), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_SHOW_VEHICLES, STR_INTRO_ONLINE_CONTENT, STR_INTRO_TOOLTIP_ONLINE_CONTENT), SetAlignment(SA_LEFT | SA_VERT_CENTER), SetFill(1, 0),
+#ifdef WITH_WARPZONE_KIT
+				NWidget(WWT_PUSHIMGTEXTBTN, COLOUR_ORANGE, WID_SGI_WARPZONE_MODS), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_SHOW_VEHICLES, STR_WARPZONE_MODS_BUTTON, STR_WARPZONE_MODS_BUTTON_TOOLTIP), SetAlignment(SA_LEFT | SA_VERT_CENTER), SetFill(1, 0),
+#endif
 				NWidget(WWT_PUSHIMGTEXTBTN, COLOUR_ORANGE, WID_SGI_EDIT_SCENARIO), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_SMALLMAP, STR_INTRO_SCENARIO_EDITOR, STR_INTRO_TOOLTIP_SCENARIO_EDITOR), SetAlignment(SA_LEFT | SA_VERT_CENTER), SetFill(1, 0),
 				NWidget(WWT_PUSHIMGTEXTBTN, COLOUR_ORANGE, WID_SGI_HELP), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_QUERY, STR_INTRO_HELP, STR_INTRO_TOOLTIP_HELP), SetAlignment(SA_LEFT | SA_VERT_CENTER), SetFill(1, 0),
 			EndContainer(),
@@ -404,7 +532,7 @@ static void AskExitGameCallback(Window *, bool confirmed)
 {
 	if (confirmed) {
 		_survey.Transmit(NetworkSurveyHandler::Reason::EXIT, true);
-		_exit_game = true;
+		WarpzoneRequestExit(); // Warpzone: offers the session's upload first, then exits
 	}
 }
 

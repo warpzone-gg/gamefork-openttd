@@ -93,6 +93,16 @@
 #	include <emscripten/html5.h>
 #endif
 
+#include "warpzone_settings.h"
+#include "warpzone_kit.h"
+#include "warpzone_sync.h"
+#include "warpzone_seats.h"
+#include "warpzone_platform.h"
+#include "warpzone_warp.h"
+#include "warpzone_bots.h"
+#include "warpzone_replay.h"
+#include "warpzone_online.h"
+
 #include "safeguards.h"
 
 void CallLandscapeTick();
@@ -412,11 +422,15 @@ struct AfterNewGRFScan : NewGRFScanCallback {
 		LoadFromHighScore();
 		LoadHotkeysFromConfig();
 		WindowDesc::LoadFromConfig();
+		WarpzoneReapplyPlatformDefaults(); // Warpzone: the full load set the settings again
+		WarpzoneBotsAIsScanned(); // Warpzone: the AI slots of new games play the bot pool
 
 		/* We have loaded the config, so we may possibly save it. */
 		_save_config = save_config;
 
 		/* restore saved music and effects volumes */
+		WarpzoneApplyCommonVolumes(); // Warpzone: the launcher's volumes, when they changed
+		WarpzoneKitApplyAccountSettings(); // Warpzone: the account's player name and colours
 		MusicDriver::GetInstance()->SetVolume(_settings_client.music.music_vol);
 		SetEffectVolume(_settings_client.music.effect_vol);
 
@@ -433,6 +447,9 @@ struct AfterNewGRFScan : NewGRFScanCallback {
 		IConsoleInit();
 		InitializeGUI();
 		IConsoleCmdExec("exec scripts/autoexec.scr 0");
+
+		/* Warpzone: warp mode goes straight into the players' last game, or a new one. */
+		WarpzoneWarpPrepareStart();
 
 		/* Make sure _settings is filled with _settings_newgame if we switch to a game directly */
 		if (_switch_mode != SM_NONE) MakeNewgameSettingsLive();
@@ -452,6 +469,11 @@ struct AfterNewGRFScan : NewGRFScanCallback {
 void PostMainLoop()
 {
 	WaitTillSaved();
+
+	WarpzoneBotMatchReport(); // Warpzone: results of a headless bot match
+	WarpzoneReplayStop(); // Warpzone: finish the replay file
+	WarpzoneSyncShutdown(); // Warpzone: progress, settings and uploads still running
+	WarpzoneKitShutdown(); // Warpzone: the player settings back to the account
 
 	/* only save config if we have to */
 	if (_save_config) {
@@ -493,6 +515,35 @@ static std::vector<OptionData> CreateOptions()
 }
 
 /**
+ * Warpzone: remove the Warpzone launcher's own options from the command line.
+ * Options without a value: --warpzone-warp, --warpzone-host; --warpzone-x=value
+ * carries its value; every other --warpzone-x takes the next argument as value.
+ * A bare warpzone:// invite link is dropped too.
+ * @param arguments The command line arguments, program name first.
+ * @return The arguments OpenTTD itself understands.
+ */
+static std::vector<std::string_view> WarpzoneFilterArguments(std::span<std::string_view> arguments)
+{
+	std::vector<std::string_view> result;
+	for (size_t i = 0; i < arguments.size(); i++) {
+		std::string_view arg = arguments[i];
+		if (arg.starts_with("warpzone://")) continue;
+		if (i == 0 || !arg.starts_with("--warpzone-")) {
+			result.push_back(arg);
+			continue;
+		}
+		if (arg.starts_with("--warpzone-players=")) _warpzone_players = arg.substr(19);
+		if (arg.find('=') != std::string_view::npos || arg == "--warpzone-warp" || arg == "--warpzone-host") continue;
+		/* Option with a separate value: skip it as well, unless it is another option. */
+		if (i + 1 < arguments.size() && !arguments[i + 1].starts_with("--")) {
+			if (arg == "--warpzone-players") _warpzone_players = arguments[i + 1]; // seat order; seat 1 picks the account
+			i++;
+		}
+	}
+	return result;
+}
+
+/**
  * Main entry point for this lovely game.
  * @param arguments The command line arguments passed to the application.
  * @return 0 when there is no error.
@@ -519,6 +570,23 @@ int openttd_main(std::span<std::string_view> arguments)
 
 	_game_mode = GM_MENU;
 	_switch_mode = SM_MENU;
+
+	/* Warpzone: the Warpzone launcher adds its own --warpzone-* options (e.g.
+	 * --warpzone-players <id> on every start); OpenTTD does not use them, so drop
+	 * them before parsing instead of failing with the usage text. */
+#ifdef WITH_WARPZONE_KIT
+	{
+		/* Warpzone: warp mode, the players and a replay to watch, before the options are dropped. */
+		std::vector<std::string> args(arguments.begin(), arguments.end());
+		std::vector<const char *> argv;
+		for (const std::string &a : args) argv.push_back(a.c_str());
+		WarpzoneWarpParseLaunch(static_cast<int>(argv.size()), argv.data());
+		WarpzoneReplayParseLaunch(static_cast<int>(argv.size()), argv.data());
+		WarpzoneOnlineParseLaunch(static_cast<int>(argv.size()), argv.data());
+	}
+#endif
+	std::vector<std::string_view> filtered_arguments = WarpzoneFilterArguments(arguments);
+	arguments = filtered_arguments;
 
 	auto options = CreateOptions();
 	GetOptData mgo(arguments.subspan(1), options);
@@ -678,7 +746,19 @@ int openttd_main(std::span<std::string_view> arguments)
 	if (_dedicated_forks) DedicatedFork();
 #endif
 
+	bool warpzone_first_run = !FileExists(_config_file); // Warpzone
 	LoadFromConfig(true);
+	if (!dedicated) WarpzoneApplyPlatformDefaults(warpzone_first_run); // Warpzone: Steam Deck, handhelds, Android
+	WarpzoneBotsDefaults(warpzone_first_run); // Warpzone: AI opponents from the bundled bot pool
+
+	/* Warpzone: display mode, resolution and volumes from the launcher's common settings. */
+	if (!dedicated) WarpzoneApplyCommonSettings();
+	/* Warpzone: the seat's account and its save folder. */
+	if (!dedicated) WarpzoneKitInit();
+#ifdef WITH_WARPZONE_KIT
+	/* Warpzone: the active Warpzone mods, where OpenTTD's scanners find them (also on a dedicated server). */
+	WarpzoneModsMirror();
+#endif
 
 	if (resolution.width != 0) _cur_resolution = resolution;
 
@@ -821,7 +901,7 @@ void HandleExitGameRequest()
 	} else if (_settings_client.gui.autosave_on_exit) {
 		DoExitSave();
 		_survey.Transmit(NetworkSurveyHandler::Reason::EXIT, true);
-		_exit_game = true;
+		WarpzoneRequestExit(); // Warpzone: offers the session's upload first, then exits
 	} else {
 		AskExitGame();
 	}
@@ -855,6 +935,11 @@ static void OnStartGame(bool dedicated_server)
 
 	/* Execute the game-start script */
 	IConsoleCmdExec("exec scripts/game_start.scr 0");
+
+	/* Warpzone: bots, warp mode and the replay of this game. */
+	WarpzoneBotsGameStarted();
+	WarpzoneWarpGameStarted();
+	WarpzoneReplayGameStarted();
 }
 
 static void MakeNewGameDone()
@@ -1225,7 +1310,7 @@ void StateGameLoop()
 
 		if (!HasModalProgress()) UpdateLandscapingLimits();
 #ifndef DEBUG_DUMP_COMMANDS
-		if (_game_mode == GM_NORMAL) Game::GameLoop();
+		if (_game_mode == GM_NORMAL && !_warpzone_replay_playing) Game::GameLoop(); // Warpzone: a replay has the script's commands
 #endif
 		return;
 	}
@@ -1255,6 +1340,7 @@ void StateGameLoop()
 		/* All these actions has to be done from OWNER_NONE
 		 *  for multiplayer compatibility */
 		Backup<CompanyID> cur_company(_current_company, OWNER_NONE);
+		_warpzone_replay_phase = 3; // Warpzone: commands from here on come again on replay
 
 		BasePersistentStorageArray::SwitchMode(PSM_ENTER_GAMELOOP);
 		AnimateAnimatedTiles();
@@ -1271,8 +1357,20 @@ void StateGameLoop()
 #ifndef DEBUG_DUMP_COMMANDS
 		{
 			PerformanceMeasurer script_framerate(PFE_ALLSCRIPTS);
-			AI::GameLoop();
-			Game::GameLoop();
+			/* Warpzone: the scripts' commands are logged; a replay puts them in here. */
+			_warpzone_replay_phase = 1;
+			if (_warpzone_replay_playing) {
+				WarpzoneReplayInject(1);
+			} else {
+				AI::GameLoop();
+			}
+			_warpzone_replay_phase = 2;
+			if (_warpzone_replay_playing) {
+				WarpzoneReplayInject(2);
+			} else {
+				Game::GameLoop();
+			}
+			_warpzone_replay_phase = 3;
 		}
 #endif
 		UpdateLandscapingLimits();
@@ -1280,6 +1378,8 @@ void StateGameLoop()
 		CallWindowGameTickEvent();
 		NewsLoop();
 		cur_company.Restore();
+		_warpzone_replay_phase = 0;
+		WarpzoneReplayTickDone(); // Warpzone: this tick's commands into the replay
 	}
 
 	assert(IsLocalCompany());
@@ -1382,10 +1482,10 @@ void GameLoop()
 		if (_network_reconnect > 0 && --_network_reconnect == 0) {
 			/* This means that we want to reconnect to the last host
 			 * We do this here, because it means that the network is really closed */
-			NetworkClientConnectGame(_settings_client.network.last_joined, COMPANY_SPECTATOR);
+			NetworkClientConnectGame(_settings_client.network.last_joined, WarpzoneClientRejoinCompany()); // Warpzone: the same company after a lost connection
 		}
-		/* Singleplayer */
-		StateGameLoop();
+		/* Singleplayer; Warpzone: or a replay / a watched game, tick by tick from its log */
+		if (!WarpzoneReplayGameLoop()) StateGameLoop();
 	}
 
 	if (_pause_mode.None() && HasBit(_display_opt, DO_FULL_ANIMATION)) DoPaletteAnimations();

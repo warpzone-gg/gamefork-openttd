@@ -27,6 +27,12 @@ enum SelectGameIntroWidgets : WidgetID {
 	WID_SGI_HELP,                  ///< Help and manuals button.
 	WID_SGI_CONTENT_DOWNLOAD,      ///< Content Download button.
 	WID_SGI_EXIT,                  ///< Exit button.
+	WID_SGI_WARPZONE_ACCOUNT,      ///< Warpzone: the player's account.
+	WID_SGI_WARPZONE_WARP,         ///< Warpzone: warp mode (resume or start with the last settings).
+	WID_SGI_WARPZONE_FRIENDS,      ///< Warpzone: friends, their games, watching.
+	WID_SGI_WARPZONE_REPLAYS,      ///< Warpzone: replays on this computer.
+	WID_SGI_WARPZONE_ONLINE,       ///< Warpzone: online games over Warpzone rooms.
+	WID_SGI_WARPZONE_MODS,         ///< Warpzone: the Warpzone mod repository.
 };
 
 #endif /* WIDGETS_INTRO_WIDGET_H */

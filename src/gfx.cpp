@@ -1249,6 +1249,12 @@ static void GfxMainBlitter(const Sprite *sprite, int x, int y, BlitterMode mode,
 	GfxBlitter<1, true>(sprite, x, y, mode, sub, sprite_id, zoom);
 }
 
+/** Warpzone: draw an already encoded sprite (controller glyphs, warpzone_pad.cpp). */
+void GfxDrawEncodedSprite(const Sprite *sprite, int x, int y)
+{
+	GfxMainBlitter(sprite, x, y, BlitterMode::Normal);
+}
+
 /**
  * Initialize _stringwidth_table cache for the specified font sizes.
  * @param fontsizes Font sizes to initialise.

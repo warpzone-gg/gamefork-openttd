@@ -1307,7 +1307,7 @@ void ShowScriptDebugWindowIfScriptError()
 	if (_networking && !_network_server) return;
 
 	for (const Company *c : Company::Iterate()) {
-		if (c->is_ai && c->ai_instance->IsDead()) {
+		if (c->is_ai && c->ai_instance != nullptr && c->ai_instance->IsDead()) { // Warpzone: replays run AIs without scripts
 			ShowScriptDebugWindow(c->index);
 			break;
 		}

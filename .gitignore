@@ -6,3 +6,10 @@ docs/gamedocs/*
 docs/source/*
 /out
 /vcpkg_installed
+
+# Warpzone: toolchains, downloads, caches and packages stay out of git
+/tools/
+/.state/
+/dist/
+/scratch/
+/.deps/

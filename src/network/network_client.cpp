@@ -32,6 +32,7 @@
 #include "../core/backup_type.hpp"
 #include "../thread.h"
 #include "../social_integration.h"
+#include "../warpzone_seats.h"
 
 #include "table/strings.h"
 
@@ -159,6 +160,9 @@ void ClientNetworkGameSocketHandler::ClientError(NetworkRecvStatus res)
 		CloseWindowById(WC_NETWORK_STATUS_WINDOW, WN_NETWORK_STATUS_WINDOW_JOIN);
 		return;
 	}
+
+	/* Warpzone: lost the connection in a running game: join again by ourselves. */
+	if (res == NETWORK_RECV_STATUS_CONNECTION_LOST && this->status == STATUS_ACTIVE) WarpzoneClientConnectionLost(_local_company);
 
 	switch (res) {
 		case NETWORK_RECV_STATUS_DESYNC:          errorno = NETWORK_ERROR_DESYNC; break;
@@ -356,6 +360,7 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::SendMapOk()
 
 	Debug(net, 9, "Client::status = ACTIVE");
 	my_client->status = STATUS_ACTIVE;
+	WarpzoneClientRejoined(); // Warpzone: in again
 
 	auto p = std::make_unique<Packet>(my_client, PACKET_CLIENT_MAP_OK);
 	my_client->SendPacket(std::move(p));

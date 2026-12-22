@@ -26,6 +26,9 @@
 
 #include "table/strings.h"
 
+#include "warpzone_kit.h"
+#include "warpzone_sync.h"
+
 #include "safeguards.h"
 
 /* Variables to display file lists */
@@ -421,12 +424,15 @@ std::tuple<FiosType, std::string> FiosGetSavegameListCallback(SaveLoadOperation 
 void FiosGetSavegameList(SaveLoadOperation fop, bool show_dirs, FileList &file_list)
 {
 	static std::optional<std::string> fios_save_path;
+	static uint warpzone_generation = 0; // Warpzone: the save folder follows the account
 
-	if (!fios_save_path) fios_save_path = FioFindDirectory(SAVE_DIR);
+	if (!fios_save_path || warpzone_generation != _warpzone_save_generation) fios_save_path = FioFindDirectory(SAVE_DIR);
+	warpzone_generation = _warpzone_save_generation;
 
 	_fios_path = &(*fios_save_path);
 
 	FiosGetFileList(fop, show_dirs, &FiosGetSavegameListCallback, NO_DIRECTORY, file_list);
+	if (fop == SLO_LOAD && _fios_path == &(*fios_save_path)) WarpzoneSyncAddCloudSaves(file_list); // Warpzone: saves of the account on other computers
 }
 
 /**
@@ -701,7 +707,9 @@ void ScanScenarios()
 FiosNumberedSaveName::FiosNumberedSaveName(const std::string &prefix) : prefix(prefix), number(-1)
 {
 	static std::optional<std::string> _autosave_path;
-	if (!_autosave_path) _autosave_path = FioFindDirectory(AUTOSAVE_DIR);
+	static uint warpzone_generation = 0; // Warpzone: the save folder follows the account
+	if (!_autosave_path || warpzone_generation != _warpzone_save_generation) _autosave_path = FioFindDirectory(AUTOSAVE_DIR);
+	warpzone_generation = _warpzone_save_generation;
 
 	static std::string _prefix; ///< Static as the lambda needs access to it.
 

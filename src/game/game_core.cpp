@@ -20,6 +20,8 @@
 #include "game_instance.hpp"
 #include "game_info.hpp"
 
+#include "../warpzone_replay.h"
+
 #include "../safeguards.h"
 
 /* static */ uint Game::frame_counter = 0;
@@ -78,6 +80,8 @@
 
 	/* Clients shouldn't start GameScripts */
 	if (_networking && !_network_server) return;
+	/* Warpzone: neither do replays; the script's commands are in the log. */
+	if (_warpzone_replay_playing) return;
 
 	GameConfig *config = GameConfig::GetConfig(GameConfig::SSS_FORCE_GAME);
 	GameInfo *info = config->GetInfo();

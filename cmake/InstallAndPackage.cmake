@@ -257,7 +257,12 @@ if(OPTION_PACKAGE_DEPENDENCIES)
                 RESOLVED_DEPENDENCIES_VAR DEPENDENCIES
                 UNRESOLVED_DEPENDENCIES_VAR UNRESOLVED_DEPENDENCIES
                 EXECUTABLES openttd
-                POST_EXCLUDE_REGEXES "ld-linux|libc.so|libdl.so|libm.so|libgcc_s.so|libpthread.so|librt.so|libstdc...so")
+                POST_EXCLUDE_REGEXES "ld-linux|libc.so|libdl.so|libm.so|libgcc_s.so|libpthread.so|librt.so|libstdc...so"
+                    # Warpzone: built against distro libraries, so leave the
+                    # desktop's own display, audio, font and system libraries to it.
+                    "libresolv.so|libX[a-zA-Z0-9]*.so|libxcb|libxkbcommon|libGL|libEGL|libOpenGL|libdrm.so|libgbm.so|libwayland-|libdecor-"
+                    "libasound.so|libpulse|libdbus-1.so|libsystemd.so|libcap.so|libgcrypt.so|libgpg-error.so|liblz4.so|libzstd.so|libasyncns.so"
+                    "libfontconfig.so|libfreetype.so|libexpat.so|libz.so|libbz2.so|libbrotli|libffi.so|libp11-kit|libtasn1|libkeyutils|libcom_err|libuuid|libbsd.so|libmd.so")
         file(INSTALL
                 DESTINATION "${CMAKE_INSTALL_PREFIX}/lib"
                 FILES ${DEPENDENCIES}

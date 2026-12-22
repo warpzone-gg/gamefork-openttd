@@ -47,6 +47,7 @@
 
 #include "table/sprites.h"
 #include "table/strings.h"
+#include "warpzone_seats.h"
 
 #include "safeguards.h"
 
@@ -212,9 +213,9 @@ enum GlobalHotKeys : int32_t {
 
 struct MainWindow : Window
 {
-	MainWindow(WindowDesc &desc) : Window(desc)
+	MainWindow(WindowDesc &desc, WindowNumber number = 0) : Window(desc)
 	{
-		this->InitNested(0);
+		this->InitNested(number); // Warpzone: number > 0 is a split screen seat's view
 		this->flags.Reset(WindowFlag::WhiteBorder);
 		ResizeWindow(this, _screen.width, _screen.height);
 
@@ -256,6 +257,7 @@ struct MainWindow : Window
 	void OnPaint() override
 	{
 		this->DrawWidgets();
+		WarpzoneSeatsDrawViewHeader(this); // Warpzone: player, company and money of a split screen view
 		if (_game_mode == GM_MENU) {
 			static const std::initializer_list<SpriteID> title_sprites = {SPR_OTTD_O, SPR_OTTD_P, SPR_OTTD_E, SPR_OTTD_N, SPR_OTTD_T, SPR_OTTD_T, SPR_OTTD_D};
 			uint letter_spacing = ScaleGUITrad(10);
@@ -278,6 +280,7 @@ struct MainWindow : Window
 
 	EventState OnHotkey(int hotkey) override
 	{
+		if (this->window_number != 0) return ES_NOT_HANDLED; // Warpzone: the keyboard belongs to the first view
 		if (hotkey == GHK_QUIT) {
 			HandleExitGameRequest();
 			return ES_HANDLED;
@@ -332,7 +335,14 @@ struct MainWindow : Window
 				break;
 			}
 
-			case GHK_RESET_OBJECT_TO_PLACE: ResetObjectToPlace(); break;
+			case GHK_RESET_OBJECT_TO_PLACE:
+				/* Warpzone: Esc without a tool opens the seat screen. */
+				if (_thd.place_mode == HT_NONE && _game_mode == GM_NORMAL) {
+					WarpzoneShowSeatScreen(_warpzone_active_seat);
+				} else {
+					ResetObjectToPlace();
+				}
+				break;
 			case GHK_DELETE_WINDOWS: CloseNonVitalWindows(); break;
 			case GHK_DELETE_NONVITAL_WINDOWS: CloseAllNonVitalWindows(); break;
 			case GHK_DELETE_ALL_MESSAGES: DeleteAllMessages(); break;
@@ -587,6 +597,13 @@ void ShowVitalWindows()
 	if (_game_mode == GM_EDITOR) return;
 
 	ShowStatusBar();
+	WarpzoneSeatsGameStarted(); // Warpzone: split screen views of the local seats
+}
+
+/** Warpzone: another view of the game, for a split screen seat. */
+Window *WarpzoneNewSeatView(WindowNumber number)
+{
+	return new MainWindow(_main_window_desc, number);
 }
 
 /**

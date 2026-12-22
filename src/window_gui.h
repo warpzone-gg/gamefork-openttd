@@ -268,6 +268,8 @@ enum TooltipCloseCondition : uint8_t {
 	TCC_EXIT_VIEWPORT,
 };
 
+extern uint8_t _warpzone_active_seat; ///< Warpzone: warpzone_seats.h
+
 /**
  * Data structure for an opened window
  */
@@ -315,6 +317,7 @@ public:
 	ResizeInfo resize{}; ///< Resize information
 
 	Owner owner = INVALID_OWNER; ///< The owner of the content shown in this window. Company colour is acquired from this variable.
+	uint8_t warpzone_seat = _warpzone_active_seat; ///< Warpzone: the local seat that opened this window (split screen).
 
 	std::unique_ptr<ViewportData> viewport; ///< Pointer to viewport data, if present.
 	const NWidgetCore *nested_focus = nullptr; ///< Currently focused nested widget, or \c nullptr if no nested widget has focus.

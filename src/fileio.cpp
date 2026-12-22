@@ -27,6 +27,8 @@
 #include <sys/stat.h>
 #include <filesystem>
 
+#include "warpzone_kit.h"
+
 #include "safeguards.h"
 
 /** Whether the working directory should be scanned. */
@@ -170,6 +172,9 @@ std::string FioGetDirectory(Searchpath sp, Subdirectory subdir)
 
 std::string FioFindDirectory(Subdirectory subdir)
 {
+	/* Warpzone: savegames live in the account's own folder. */
+	if (auto wz = WarpzoneSaveDirFor(subdir); wz.has_value()) return *wz;
+
 	/* Find and return the first valid directory */
 	for (Searchpath sp : _valid_searchpaths) {
 		std::string ret = FioGetDirectory(sp, subdir);
@@ -194,6 +199,8 @@ static std::optional<FileHandle> FioFOpenFileSp(std::string_view filename, std::
 
 	if (subdir == NO_DIRECTORY) {
 		buf = filename;
+	} else if (auto wz = WarpzoneSaveDirFor(subdir); wz.has_value()) {
+		buf = fmt::format("{}{}", *wz, filename); // Warpzone: the account's save folder
 	} else {
 		buf = fmt::format("{}{}{}", _searchpaths[sp], _subdirs[subdir], filename);
 	}

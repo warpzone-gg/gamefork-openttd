@@ -565,6 +565,30 @@ add_files(
     vehiclelist.h
     vehiclelist_cmd.h
     vehiclelist_func.h
+    warpzone_report.cpp
+    warpzone_report.h
+    warpzone_settings.cpp
+    warpzone_settings.h
+    warpzone_kit.cpp
+    warpzone_kit.h
+    warpzone_pad.cpp
+    warpzone_pad.h
+    warpzone_platform.cpp
+    warpzone_platform.h
+    warpzone_seats.cpp
+    warpzone_seats.h
+    warpzone_sync.cpp
+    warpzone_sync.h
+    warpzone_bots.cpp
+    warpzone_bots.h
+    warpzone_replay.cpp
+    warpzone_replay.h
+    warpzone_social.cpp
+    warpzone_mods.cpp
+    warpzone_online.cpp
+    warpzone_online.h
+    warpzone_warp.cpp
+    warpzone_warp.h
     viewport.cpp
     viewport_cmd.h
     viewport_func.h

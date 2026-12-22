@@ -228,6 +228,10 @@ if(OPTION_PACKAGE_DEPENDENCIES)
     set(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
 endif()
 
+# Warpzone: the game's version (VERSION), for the Warpzone server.
+file(STRINGS "${CMAKE_SOURCE_DIR}/VERSION" WARPZONE_VERSION LIMIT_COUNT 1)
+add_definitions(-DWARPZONE_VERSION="${WARPZONE_VERSION}")
+
 include(CTest)
 include(SourceList)
 
@@ -282,6 +286,13 @@ target_link_libraries(openttd
     openttd::basesets
 )
 
+# Warpzone: on Android SDL's Java activity loads the game as libmain.so.
+if(ANDROID)
+    set_target_properties(openttd_lib PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    add_library(main SHARED ${CMAKE_SOURCE_DIR}/src/os/unix/unix_main.cpp)
+    target_link_libraries(main openttd_lib openttd::media openttd::basesets log android)
+endif()
+
 target_link_libraries(openttd_test PRIVATE openttd_lib)
 if(ANDROID)
     target_link_libraries(openttd_test PRIVATE log)
@@ -302,6 +313,26 @@ endif()
 set_target_properties(openttd PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 
 include(LinkPackage)
+# Warpzone: libwarpzone (accounts, rooms, sync, crash reports). WARPZONE_KIT_DIR is
+# an unpacked libwarpzone release package for the target (lib/, include/).
+set(WARPZONE_KIT_DIR "" CACHE PATH "libwarpzone package directory (empty: without the Warpzone kit)")
+if(WARPZONE_KIT_DIR)
+    add_library(warpzone STATIC IMPORTED)
+    set_target_properties(warpzone PROPERTIES
+        IMPORTED_LOCATION ${WARPZONE_KIT_DIR}/lib/libwarpzone.a
+        INTERFACE_INCLUDE_DIRECTORIES ${WARPZONE_KIT_DIR}/include)
+    target_compile_definitions(openttd_lib PRIVATE WITH_WARPZONE_KIT)
+    if(WIN32)
+        target_link_libraries(openttd_lib warpzone kernel32 advapi32 ntdll userenv ws2_32 bcrypt dbghelp synchronization)
+    elseif(ANDROID)
+        target_link_libraries(openttd_lib warpzone log dl m)
+    elseif(APPLE)
+        target_link_libraries(openttd_lib warpzone "-framework CoreFoundation" iconv m)
+    else()
+        target_link_libraries(openttd_lib warpzone pthread dl m rt util)
+    endif()
+endif()
+
 link_package(PNG TARGET PNG::PNG ENCOURAGED)
 link_package(ZLIB TARGET ZLIB::ZLIB ENCOURAGED)
 link_package(LIBLZMA TARGET LibLZMA::LibLZMA ENCOURAGED)

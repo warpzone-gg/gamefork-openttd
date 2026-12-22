@@ -1,0 +1,187 @@
+# Warpzone descriptor for Transport Tycoon Deluxe on OpenTTD (hosted releases on
+# warpzone.gg; the release workflow sends it with every release).
+id = "transport-tycoon-deluxe"
+name = "Transport Tycoon Deluxe"
+steamgriddb = 5254728   # Transport Tycoon Deluxe, https://www.steamgriddb.com/game/5254728
+tagline = "Build a transport empire by rail, road, sea and air, on OpenTTD"
+description = """
+Transport Tycoon Deluxe as OpenTTD plays it: connect towns and industries with trains, buses, lorries, ships and aircraft, from 1950 into the future, in single player against AI companies or online with friends.
+
+Plays out of the box with the free OpenGFX graphics, OpenSFX sounds and OpenMSX music. If you own the original Transport Tycoon Deluxe (Windows or DOS edition), copy its data files into OpenTTD's baseset folder and pick them in Game Options for the original look and sound.
+
+OpenTTD is free software (GPL v2) by the OpenTTD team; this is an independent, AI-led fork of it (source: github.com/warpzone-gg/gamefork-openttd), not affiliated with or endorsed by the OpenTTD team, Chris Sawyer or Atari."""
+homepage = "https://github.com/warpzone-gg/gamefork-openttd"
+accent = "#d9a21b"
+motif = "pipes"
+tier = 3
+local_players = 12
+status = "preview"
+
+[install]
+hosted = true
+prerelease = true
+unpack = "extract"
+assets = { linux = "transport-tycoon-deluxe-*-linux-x86_64.tar.gz", deck = "transport-tycoon-deluxe-*-linux-x86_64.tar.gz", windows = "transport-tycoon-deluxe-*-windows-x86_64.zip", macos = "transport-tycoon-deluxe-*-macos-universal.tar.gz", android = "transport-tycoon-deluxe-*-android.apk", portmaster = "transport-tycoon-deluxe-*-portmaster.zip" }
+
+[launch]
+exec = { linux = "transport-tycoon-deluxe/transport-tycoon-deluxe.sh", deck = "transport-tycoon-deluxe/transport-tycoon-deluxe.sh", windows = "transport-tycoon-deluxe/transport-tycoon-deluxe.exe", macos = "Transport Tycoon Deluxe.app/Contents/MacOS/openttd", android = "gg.warpzone.transporttycoon" }
+args = []
+join = ["--warpzone-join", "{room}"]
+host = ["--warpzone-host"]
+
+[features]
+# What the game supports today (false = not yet).
+singleplayer = true
+bots = true                  # bundled AIs (SimpleAI, AdmiralAI, LuDiAI AfterFix, WrightAI) as an Elo-rated bot pool with strength levels
+local_players = 12           # split screen (a view, cursor and company per controller) or hot-seat
+local_modes = ["shared", "split"]
+online_players = 32          # Warpzone rooms in front of an OpenTTD server (tunnel over the relay when there is no direct route)
+online_native = true         # OpenTTD's own multiplayer (server list, invite codes)
+archon = true                # several clients can share one company
+view_toggle = true           # remote views: other players' viewports as split-screen windows ⇄ only your own
+resilient = true             # pause on a lost controller or client, rejoin, the ESC/START seat screen
+ladder = true                # ranked duel and free-for-all: 3 years on a fresh 256x256 map, company value decides
+leaderboards = true          # company value, performance rating, scenario goals (unmodified play)
+input = ["keyboard", "mouse", "controller", "touch"]
+glyphs = true                # Xbox/PlayStation/Nintendo glyph hints, only after a controller was used
+accounts_per_seat = true     # the main menu's "Player" row: one account for the one local company, with its own saves
+sync = ["settings", "progress", "saves"]
+offline = true               # accounts are created offline and claimed on the server later
+coop_campaign = "n/a"        # the original has no campaign
+bot_training = true          # headless bot-vs-bot matches (scripts/warpzone/bot-ladder.py, null video driver)
+mods = true                  # Warpzone mod repository (NewGRFs, AIs, game scripts, libraries, scenarios, heightmaps) next to Online Content
+warp = true                  # resume or start with the last settings, the ESC/START warp menu, switching games
+warp_online = true
+common_settings = true       # display mode, resolution, volumes from the launcher
+platforms_equal = false
+achievements = true
+friends = true               # friend list, friends-only rooms to watch, join a friend's OpenTTD server
+spectators = true            # watch friends' games live from the command log (friends-only room, relay)
+replays = true               # every game recorded from the command log, viewer with seek
+replay_resume = false
+translations = ["en", "de", "fr", "es", "zh-Hans", "ru", "pt-BR"]
+
+# Rooms: online games (a room in front of the host's OpenTTD server; guests
+# connect through it) and friends-only rooms to watch a game.
+[rooms]
+max_players = 32
+display = [{ key = "title", label = "Game" }, { key = "year", label = "Year" }, { key = "companies", label = "Companies" }]
+
+[[ladder]]
+id = "duel"
+title = "Duel"
+teams = 2
+team_size = 1
+
+[[ladder]]
+id = "ffa"
+title = "Free-for-all (4)"
+teams = 4
+team_size = 1
+
+[mods]
+categories = [
+  { id = "newgrf", label = "NewGRFs", description = "vehicles, industries, stations, landscape" },
+  { id = "ai", label = "AIs" },
+  { id = "ai-library", label = "AI libraries" },
+  { id = "game-script", label = "Game scripts" },
+  { id = "gs-library", label = "Game script libraries" },
+  { id = "scenario", label = "Scenarios" },
+  { id = "heightmap", label = "Heightmaps" },
+]
+max_size_mb = 50
+contains_code = true         # AIs and game scripts are Squirrel scripts (sandboxed by OpenTTD)
+install = "extract"
+loads_active = true          # the game mirrors the active set into its content_download folders
+
+[[leaderboards]]
+id = "company-value"
+title = "Company value"
+kind = "score"
+seasonal = true
+
+[[leaderboards]]
+id = "performance"
+title = "Performance rating"
+kind = "score"
+seasonal = true
+
+[[leaderboards]]
+id = "goals"
+title = "Scenario goals: days to complete"
+kind = "count"
+per_key = true               # goals.<game script>, e.g. goals.silicon-valley
+
+# Achievements count for unmodified play only (no NewGRFs, no cheats).
+
+[[achievements]]
+id = "first-delivery"
+points = 10
+name = { en = "First delivery", de = "Erste Lieferung" }
+description = { en = "Deliver your first cargo", de = "Liefere deine erste Fracht aus" }
+
+[[achievements]]
+id = "ten-trains"
+points = 10
+name = { en = "Railway company", de = "Eisenbahngesellschaft" }
+description = { en = "Run ten trains at once", de = "Betreibe zehn Züge gleichzeitig" }
+
+[[achievements]]
+id = "fleet-50"
+points = 20
+name = { en = "Fleet of fifty", de = "Flotte von fünfzig" }
+description = { en = "Own 50 vehicles", de = "Besitze 50 Fahrzeuge" }
+
+[[achievements]]
+id = "all-modes"
+points = 20
+name = { en = "All four modes", de = "Alle vier Verkehrswege" }
+description = { en = "Run trains, road vehicles, ships and aircraft at the same time", de = "Betreibe Züge, Straßenfahrzeuge, Schiffe und Flugzeuge gleichzeitig" }
+
+[[achievements]]
+id = "debt-free"
+points = 10
+name = { en = "Debt free", de = "Schuldenfrei" }
+description = { en = "Pay back the whole loan", de = "Zahle den ganzen Kredit zurück" }
+
+[[achievements]]
+id = "millionaire"
+points = 10
+name = { en = "Millionaire", de = "Millionär" }
+description = { en = "Reach a company value of £1,000,000", de = "Erreiche einen Firmenwert von 1.000.000 £" }
+
+[[achievements]]
+id = "ten-million"
+points = 20
+name = { en = "Ten million", de = "Zehn Millionen" }
+description = { en = "Reach a company value of £10,000,000", de = "Erreiche einen Firmenwert von 10.000.000 £" }
+
+[[achievements]]
+id = "hundred-million"
+points = 50
+name = { en = "Tycoon", de = "Tycoon" }
+description = { en = "Reach a company value of £100,000,000", de = "Erreiche einen Firmenwert von 100.000.000 £" }
+
+[[achievements]]
+id = "rating-500"
+points = 10
+name = { en = "Respectable", de = "Respektabel" }
+description = { en = "Reach a performance rating of 500", de = "Erreiche eine Leistungsbewertung von 500" }
+
+[[achievements]]
+id = "rating-900"
+points = 50
+name = { en = "Top performer", de = "Spitzenleistung" }
+description = { en = "Reach a performance rating of 900", de = "Erreiche eine Leistungsbewertung von 900" }
+
+[[achievements]]
+id = "fifty-years"
+points = 30
+name = { en = "Half a century", de = "Ein halbes Jahrhundert" }
+description = { en = "Run your company for 50 years", de = "Führe deine Firma 50 Jahre lang" }
+
+[[achievements]]
+id = "goals-complete"
+points = 30
+name = { en = "Mission accomplished", de = "Auftrag erfüllt" }
+description = { en = "Complete every goal of a scenario's game script", de = "Erfülle alle Ziele eines Szenario-Spielskripts" }

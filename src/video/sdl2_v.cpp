@@ -26,6 +26,10 @@
 #	include <emscripten/html5.h>
 #endif
 
+#include "../warpzone_settings.h"
+
+#include "../warpzone_platform.h"
+
 #include "../safeguards.h"
 
 void VideoDriver_SDL_Base::MakeDirty(int left, int top, int width, int height)
@@ -139,7 +143,8 @@ bool VideoDriver_SDL_Base::CreateMainWindow(uint w, uint h, uint flags)
 	flags |= SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE;
 
 	if (_fullscreen) {
-		flags |= SDL_WINDOW_FULLSCREEN;
+		/* Warpzone: borderless is a desktop-sized window instead of a mode change. */
+		flags |= _warpzone_borderless ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_FULLSCREEN;
 	}
 
 	int x = SDL_WINDOWPOS_UNDEFINED, y = SDL_WINDOWPOS_UNDEFINED;
@@ -180,6 +185,14 @@ bool VideoDriver_SDL_Base::CreateMainWindow(uint w, uint h, uint flags)
 
 bool VideoDriver_SDL_Base::CreateMainSurface(uint w, uint h, bool resize)
 {
+	/* Warpzone: borderless (and "fullscreen at desktop resolution" on the first start) use the desktop size. */
+	if (_fullscreen && (_warpzone_borderless || _warpzone_desktop_resolution)) {
+		Dimension desktop = this->GetScreenSize();
+		w = desktop.width;
+		h = desktop.height;
+		_warpzone_desktop_resolution = false;
+		if (!_warpzone_borderless) _cur_resolution = desktop;
+	}
 	GetAvailableVideoMode(&w, &h);
 	Debug(driver, 1, "SDL2: using mode {}x{}", w, h);
 
@@ -323,6 +336,8 @@ static uint ConvertSdlKeyIntoMy(SDL_Keysym *sym, char32_t *character)
 	uint key = 0;
 	bool unprintable = false;
 
+	if (sym->sym == SDLK_AC_BACK) return WKC_ESC; // Warpzone: Android's back button
+
 	for (const auto &map : _vk_mapping) {
 		if (IsInsideBS(sym->sym, map.vk_from, map.vk_count)) {
 			key = sym->sym - map.vk_from + map.map_to;
@@ -381,6 +396,8 @@ bool VideoDriver_SDL_Base::PollEvent()
 	SDL_Event ev;
 
 	if (!SDL_PollEvent(&ev)) return false;
+
+	if (WarpzoneTouchEvent(&ev)) return true; // Warpzone: pinch to zoom, long press (Android)
 
 	switch (ev.type) {
 		case SDL_MOUSEMOTION: {
@@ -608,6 +625,8 @@ void VideoDriver_SDL_Base::Stop()
 
 void VideoDriver_SDL_Base::InputLoop()
 {
+	WarpzoneTouchTick(); // Warpzone: long press = right click (Android)
+
 	uint32_t mod = SDL_GetModState();
 	const Uint8 *keys = SDL_GetKeyboardState(nullptr);
 
@@ -704,7 +723,7 @@ bool VideoDriver_SDL_Base::ToggleFullscreen(bool fullscreen)
 	}
 
 	Debug(driver, 1, "SDL2: Setting {}", fullscreen ? "fullscreen" : "windowed");
-	int ret = SDL_SetWindowFullscreen(this->sdl_window, fullscreen ? SDL_WINDOW_FULLSCREEN : 0);
+	int ret = SDL_SetWindowFullscreen(this->sdl_window, fullscreen ? (_warpzone_borderless ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_FULLSCREEN) : 0);
 	if (ret == 0) {
 		/* Switching resolution succeeded, set fullscreen value of window. */
 		_fullscreen = fullscreen;

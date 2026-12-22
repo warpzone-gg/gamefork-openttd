@@ -2257,6 +2257,245 @@ STR_INTRO_TOOLTIP_HELP                                          :{BLACK}Get acce
 STR_INTRO_TOOLTIP_ONLINE_CONTENT                                :{BLACK}Check for new and updated content to download
 STR_INTRO_TOOLTIP_QUIT                                          :{BLACK}Exit 'OpenTTD'
 
+# Warpzone: the player's account
+STR_WARPZONE_ACCOUNT                                            :{BLACK}Player: {RAW_STRING}
+STR_WARPZONE_ACCOUNT_TOOLTIP                                    :{BLACK}Your Warpzone account: your savegames, player name and company colours belong to it. Pick another player, enter a link code from another device, or make a new account (works offline)
+STR_WARPZONE_ACCOUNT_UNNAMED                                    :This computer
+STR_WARPZONE_ACCOUNT_PENDING                                    :{RAW_STRING} (not online yet)
+STR_WARPZONE_ACCOUNT_CONFLICT                                   :{RAW_STRING} (name taken: pick to rename)
+STR_WARPZONE_ACCOUNT_LINK                                       :Enter link code...
+STR_WARPZONE_ACCOUNT_NEW                                        :New account...
+STR_WARPZONE_ACCOUNT_NEW_CAPTION                                :{WHITE}Name of the new player (3-16 letters, digits, _ or -)
+STR_WARPZONE_ACCOUNT_LINK_CAPTION                               :{WHITE}Link code from the other device
+STR_WARPZONE_ACCOUNT_RENAME_CAPTION                             :{WHITE}That name is taken: choose another
+
+# Warpzone: controller hints
+STR_WARPZONE_PAD_SELECT                                         :Select
+STR_WARPZONE_PAD_BACK                                           :Back
+STR_WARPZONE_PAD_CURSOR                                         :Cursor
+STR_WARPZONE_PAD_SCROLL                                         :Scroll
+STR_WARPZONE_PAD_BUILD                                          :Build
+STR_WARPZONE_PAD_CTRL                                           :Ctrl
+STR_WARPZONE_PAD_SHIFT                                          :Shift
+STR_WARPZONE_PAD_CANCEL                                         :Cancel
+STR_WARPZONE_PAD_ZOOM                                           :Zoom
+STR_WARPZONE_PAD_INFO                                           :Right click
+STR_WARPZONE_PAD_CLOSE                                          :Close
+STR_WARPZONE_PAD_RAIL                                           :Railway
+STR_WARPZONE_PAD_ROAD                                           :Road
+STR_WARPZONE_PAD_WATER                                          :Docks
+STR_WARPZONE_PAD_AIR                                            :Airports
+STR_WARPZONE_PAD_LAND                                           :Landscaping
+STR_WARPZONE_PAD_MAP                                            :Map
+STR_WARPZONE_PAD_PAUSE                                          :Players & pause
+
+# Warpzone: sync, leaderboards and achievements
+STR_WARPZONE_SYNC_DOWNLOAD_CAPTION                              :{WHITE}Warpzone: newer progress
+STR_WARPZONE_SYNC_DOWNLOAD_TEXT                                 :{BLACK}Your account has newer progress and settings from {RAW_STRING} (saved {RAW_STRING}). Use them here?
+STR_WARPZONE_SYNC_OTHER_DEVICE                                  :another computer
+STR_WARPZONE_SYNC_USE_REMOTE                                    :Use newer
+STR_WARPZONE_SYNC_KEEP_LOCAL                                    :Keep mine
+STR_WARPZONE_SYNC_ALWAYS_NEWEST                                 :Always newest
+STR_WARPZONE_SYNC_UPLOAD_CAPTION                                :{WHITE}Warpzone: upload
+STR_WARPZONE_SYNC_UPLOAD_TEXT                                   :{BLACK}Upload your progress and {NUM} savegame{P "" s} of this game to your Warpzone account, so you can continue on another computer?
+STR_WARPZONE_SYNC_UPLOAD                                        :Upload
+STR_WARPZONE_SYNC_NOT_NOW                                       :Not now
+STR_WARPZONE_SYNC_ALWAYS                                        :Always
+STR_WARPZONE_SYNC_CLOUD_SAVE                                    :{RAW_STRING} (cloud: click to download)
+STR_WARPZONE_SYNC_CLOUD_NEWER                                   :{RAW_STRING} (newer in the cloud: click to download)
+STR_WARPZONE_SYNC_DOWNLOADED                                    :{WHITE}Downloaded {RAW_STRING} from your Warpzone account
+STR_WARPZONE_SYNC_DOWNLOAD_FAILED                               :{WHITE}Could not download {RAW_STRING}: {RAW_STRING}
+STR_WARPZONE_ACHIEVEMENT                                        :{WHITE}Achievement unlocked: {RAW_STRING}
+STR_WARPZONE_ACCOUNT_ERROR                                      :{WHITE}Warpzone account: {RAW_STRING}
+# Warpzone: local multiplayer, the seat screen and resilient multiplayer
+STR_WARPZONE_SEATS_CAPTION                                      :{WHITE}Player {NUM}: {RAW_STRING}
+STR_WARPZONE_SEATS_HELP                                         :{BLACK}A / Enter: choose · B / Esc: back · another controller joins with START
+STR_WARPZONE_SEATS_RESUME                                       :Back to the game
+STR_WARPZONE_SEATS_PLAYING                                      :You play {RAW_STRING}
+STR_WARPZONE_SEATS_WATCHING                                     :You are watching (no company)
+STR_WARPZONE_SEATS_COMPANY_ROW                                  :{RAW_STRING}{RAW_STRING} ›
+STR_WARPZONE_SEATS_COMPANY_AI                                   : (AI)
+STR_WARPZONE_SEATS_COMPANY_PLAYERS                              : (played by {RAW_STRING})
+STR_WARPZONE_SEATS_PLAY                                         :Play {RAW_STRING}
+STR_WARPZONE_SEATS_TAKE_FROM_AI                                 :Take {RAW_STRING} over from the AI
+STR_WARPZONE_SEATS_TO_AI                                        :Hand {RAW_STRING} to the AI
+STR_WARPZONE_SEATS_REMOVE_COMPANY                               :Remove {RAW_STRING} (bankrupt it)
+STR_WARPZONE_SEATS_NEW_COMPANY                                  :Start a new company
+STR_WARPZONE_SEATS_ADD_AI                                       :Add an AI company
+STR_WARPZONE_SEATS_WATCH                                        :Watch only (idle)
+STR_WARPZONE_SEATS_SPLIT                                        :Screen: split, a view for every player
+STR_WARPZONE_SEATS_HOTSEAT                                      :Screen: shared, players take turns (hot-seat)
+STR_WARPZONE_SEATS_NEXT                                         :Next player's turn
+STR_WARPZONE_SEATS_PAUSE                                        :Pause the game
+STR_WARPZONE_SEATS_UNPAUSE                                      :Unpause the game
+STR_WARPZONE_SEATS_JOIN_ONLINE                                  :Join an online game...
+STR_WARPZONE_SEATS_VIEWS_ON                                     :Show the other players' views (split screen)
+STR_WARPZONE_SEATS_VIEWS_OFF                                    :Only my own view
+STR_WARPZONE_SEATS_ONLINE                                       :Online over Warpzone ...
+STR_WARPZONE_SEATS_CLIENTS                                      :Online players and companies...
+STR_WARPZONE_SEATS_LEAVE                                        :Leave (remove player {NUM})
+STR_WARPZONE_SEATS_REMOVE_WAITING                               :Remove player {NUM} (controller lost)
+STR_WARPZONE_SEATS_SAVE                                         :Save the game...
+STR_WARPZONE_SEATS_QUIT                                         :Quit to the main menu
+STR_WARPZONE_SEATS_BACK                                         :‹ Back
+STR_WARPZONE_SEATS_PLAYER_NAME                                  :Player {NUM}
+STR_WARPZONE_SEATS_JOINED                                       :{WHITE}Player {NUM} joined: pick a company on the seat screen
+STR_WARPZONE_SEATS_PRESS_START                                  :{WHITE}Press START on this controller to join as another player
+STR_WARPZONE_SEATS_PAD_LOST                                     :{WHITE}Player {NUM}'s controller was disconnected: the game is paused until it is back (any controller, any button)
+STR_WARPZONE_SEATS_PAD_BACK                                     :{WHITE}Player {NUM} is back
+STR_WARPZONE_SEATS_TURN                                         :{WHITE}Player {NUM}'s turn: {RAW_STRING}
+STR_WARPZONE_SEATS_FULL                                         :{WHITE}No more seats: up to 12 players
+STR_WARPZONE_SEATS_NO_COMPANY                                   :{WHITE}No room for another company
+STR_WARPZONE_SEATS_HEADER                                       :P{NUM} {RAW_STRING}
+STR_WARPZONE_SEATS_HEADER_WAITING                               :controller lost, game paused
+STR_WARPZONE_SEATS_HEADER_WATCHING                              :watching · START: pick a company
+STR_WARPZONE_SEATS_DROPPED                                      :{RAW_STRING} lost the connection: paused until they are back
+STR_WARPZONE_SEATS_REJOINED                                     :{RAW_STRING} is back: unpaused
+STR_WARPZONE_WARP_BUTTON                                        :Warp
+STR_WARPZONE_WARP_BUTTON_TOOLTIP                                :{BLACK}Straight into your last game, or a new one with the last settings. START or Esc opens the warp menu
+STR_WARPZONE_WARP_SAVE_SUMMARY                                  :{STRING} · {NUM} player{P "" s} + {NUM} AI · {NUM}
+STR_WARPZONE_WARP_GROUP_ECONOMY                                 :Economy
+STR_WARPZONE_WARP_GROUP_NEWMAP                                  :New map (from the next restart)
+STR_WARPZONE_WARP_GROUP_REPLAYS                                 :Replays
+STR_WARPZONE_WARP_MAPSIZE                                       :Map size
+STR_WARPZONE_WARP_SPEED                                         :Game speed
+STR_WARPZONE_WARP_SPEED_HELP                                    :Fast forward; online games always run at normal speed
+STR_WARPZONE_WARP_SPEED_NORMAL                                  :Normal
+STR_WARPZONE_WARP_SPEED_MAX                                     :Fastest
+STR_WARPZONE_WARP_RECORD                                        :Record replays
+STR_WARPZONE_WARP_RECORD_HELP                                   :Every game is recorded from its command log; watch it later under Replays in the main menu
+STR_WARPZONE_WARP_COLOUR                                        :Colour
+STR_WARPZONE_WARP_HOLDS_SAVES                                   :Savegames
+STR_WARPZONE_WARP_HOLDS_SETTINGS                                :Player name and colours
+STR_WARPZONE_WARP_THIS_DEVICE                                   :This computer
+STR_WARPZONE_WARP_KEYBOARD                                      :Keyboard + mouse
+STR_WARPZONE_WARP_CONTROLLER                                    :Controller {NUM}
+STR_WARPZONE_WARP_OFFLINE_ONLY                                  :Online, each computer plays its own company
+STR_WARPZONE_WARP_NO_COMPANY                                    :No room for another company
+STR_WARPZONE_WARP_USE_PLAYER_ROW                                :Accounts are managed in the main menu's Player row
+STR_WARPZONE_WARP_FAILED                                        :{WHITE}Could not switch: {RAW_STRING}
+STR_WARPZONE_WARP_SAVE_FAILED                                   :Could not save the game
+STR_WARPZONE_WARP_SUBMENU                                       :Submenu ›
+STR_WARPZONE_WARP_TAKEN                                         :taken
+STR_WARPZONE_WARP_OSK_DONE                                      :Done
+STR_WARPZONE_WARP_NO_GAMES                                      :No other Warpzone game fits this round yet
+STR_WARPZONE_REPLAY_ERROR                                       :{WHITE}Replay: {RAW_STRING}
+STR_WARPZONE_REPLAY_CAPTION                                     :{WHITE}Replay
+STR_WARPZONE_REPLAY_BACK                                        :« Month
+STR_WARPZONE_REPLAY_FORWARD                                     :Month »
+STR_WARPZONE_REPLAY_PLAY                                        :Play
+STR_WARPZONE_REPLAY_PAUSE                                       :Pause
+STR_WARPZONE_REPLAY_FASTER                                      :Faster
+STR_WARPZONE_REPLAY_CLOSE                                       :Close
+STR_WARPZONE_REPLAY_LINE                                        :{DATE_LONG} · {NUM}% · speed {NUM}×
+STR_WARPZONE_REPLAY_END                                         :{DATE_LONG} · end of the replay
+STR_WARPZONE_REPLAY_DESYNC                                      :This replay differs from the recorded game from here on
+STR_WARPZONE_SPECTATE_CAPTION                                   :{WHITE}Watching a friend's game
+STR_WARPZONE_SPECTATE_WAITING                                   :Waiting for the game ...
+STR_WARPZONE_SPECTATE_LINE                                      :{DATE_LONG} · live
+STR_WARPZONE_REPLAYS_BUTTON                                     :Replays
+STR_WARPZONE_REPLAYS_BUTTON_TOOLTIP                             :{BLACK}Watch recorded games again
+STR_WARPZONE_REPLAYS_CAPTION                                    :{WHITE}Replays
+STR_WARPZONE_REPLAYS_RECORD                                     :Record games
+STR_WARPZONE_REPLAYS_ROW                                        :{RAW_STRING} · {NUM} day{P "" s}
+STR_WARPZONE_REPLAYS_NONE                                       :No replays yet: games are recorded while you play
+STR_WARPZONE_FRIENDS_BUTTON                                     :Friends
+STR_WARPZONE_FRIENDS_BUTTON_TOOLTIP                             :{BLACK}Your Warpzone friends: watch or join their games, let them watch yours
+STR_WARPZONE_FRIENDS_CAPTION                                    :{WHITE}Friends
+STR_WARPZONE_FRIENDS_ADD                                        :Add friend
+STR_WARPZONE_FRIENDS_ADD_CAPTION                                :{WHITE}Friend code or name
+STR_WARPZONE_FRIENDS_SHARE                                      :Let friends watch
+STR_WARPZONE_FRIENDS_REFRESH                                    :Refresh
+STR_WARPZONE_FRIENDS_GAMES                                      :Games of your friends
+STR_WARPZONE_FRIENDS_NO_GAMES                                   :None right now
+STR_WARPZONE_FRIENDS_WATCH                                      :Watch
+STR_WARPZONE_FRIENDS_JOIN                                       :Join
+STR_WARPZONE_FRIENDS_REQUESTS                                   :Friend requests
+STR_WARPZONE_FRIENDS_ACCEPT                                     :Accept
+STR_WARPZONE_FRIENDS_DECLINE                                    :Decline
+STR_WARPZONE_FRIENDS_LIST                                       :Friends
+STR_WARPZONE_FRIENDS_NONE                                       :No friends yet: share your friend code
+STR_WARPZONE_FRIENDS_ONLINE                                     :online
+STR_WARPZONE_FRIENDS_OFFLINE                                    :offline
+STR_WARPZONE_FRIENDS_PLAYING                                    :playing {RAW_STRING}
+STR_WARPZONE_FRIENDS_SENT                                       :request sent
+STR_WARPZONE_FRIENDS_CODE                                       :Your friend code: {RAW_STRING}
+STR_WARPZONE_FRIENDS_CODE_WAIT                                  :Your friend code: ...
+STR_WARPZONE_FRIENDS_SHARING                                    :friends can watch this game
+STR_WARPZONE_FRIENDS_SHARING_WAIT                               :opening this game to friends ...
+STR_WARPZONE_FRIENDS_REQUEST_SENT                               :request sent
+STR_WARPZONE_FRIENDS_ROOM_TITLE                                 :{RAW_STRING} · {RAW_STRING} · {NUM}
+STR_WARPZONE_FRIENDS_WATCHER_JOINED                             :{WHITE}{RAW_STRING} is watching your game
+STR_WARPZONE_FRIENDS_WATCH_ENDED                                :{WHITE}The game you watched has ended
+STR_WARPZONE_FRIENDS_JOIN_ONLINE_TOOLTIP                        :{BLACK}Join this game over Warpzone
+STR_WARPZONE_MODS_BUTTON                                        :Warpzone mods
+STR_WARPZONE_MODS_BUTTON_TOOLTIP                                :{BLACK}NewGRFs, AIs, game scripts and scenarios from the Warpzone mod repository
+STR_WARPZONE_MODS_CAPTION                                       :{WHITE}Warpzone mods
+STR_WARPZONE_MODS_CAT_ALL                                       :all
+STR_WARPZONE_MODS_CAT_NEWGRF                                    :NewGRF
+STR_WARPZONE_MODS_CAT_AI                                        :AI
+STR_WARPZONE_MODS_CAT_AI_LIBRARY                                :AI library
+STR_WARPZONE_MODS_CAT_GAME_SCRIPT                               :game script
+STR_WARPZONE_MODS_CAT_GS_LIBRARY                                :game script library
+STR_WARPZONE_MODS_CAT_SCENARIO                                  :scenario
+STR_WARPZONE_MODS_CAT_HEIGHTMAP                                 :heightmap
+STR_WARPZONE_MODS_SHOW                                          :Show: {RAW_STRING}
+STR_WARPZONE_MODS_SEARCH                                        :Search
+STR_WARPZONE_MODS_OPENTTD                                       :OpenTTD's Online Content
+STR_WARPZONE_MODS_ACTIVE                                        :{NUM} active
+STR_WARPZONE_MODS_WORKING                                       :working ...
+STR_WARPZONE_MODS_NONE                                          :No mods found
+STR_WARPZONE_MODS_HINT                                          :Add a mod to use it: NewGRFs then appear in the NewGRF settings, AIs and game scripts in their lists, scenarios under Play Scenario
+STR_WARPZONE_MODS_CODE_WARNING                                  :AIs and game scripts run code: add only those you trust
+STR_WARPZONE_MODS_ADD                                           :Add
+STR_WARPZONE_MODS_REMOVE                                        :Remove
+STR_WARPZONE_MODS_INSTALLING                                    :installing {RAW_STRING} ...
+STR_WARPZONE_MODS_INSTALLED                                     :{RAW_STRING} added
+STR_WARPZONE_MODS_REMOVING                                      :removing {RAW_STRING} ...
+STR_WARPZONE_MODS_REMOVED                                       :{RAW_STRING} removed
+STR_WARPZONE_ONLINE_BUTTON                                      :Online over Warpzone
+STR_WARPZONE_ONLINE_BUTTON_TOOLTIP                              :{BLACK}Host or join online games over Warpzone rooms, ranked matches
+STR_WARPZONE_ONLINE_CAPTION                                     :{WHITE}Online over Warpzone
+STR_WARPZONE_ONLINE_HOST                                        :Host game
+STR_WARPZONE_ONLINE_JOIN_CODE                                   :Join by code
+STR_WARPZONE_ONLINE_LEAVE                                       :Leave room
+STR_WARPZONE_ONLINE_RANKED_DUEL                                 :Ranked duel
+STR_WARPZONE_ONLINE_RANKED_FFA                                  :Ranked 4 players
+STR_WARPZONE_ONLINE_VIEWS                                       :Other players' views
+STR_WARPZONE_ONLINE_OPENTTD                                     :OpenTTD servers
+STR_WARPZONE_ONLINE_NOT_IN_ROOM                                 :Not in a room: host a game or join one below
+STR_WARPZONE_ONLINE_JOINING                                     :Joining ...
+STR_WARPZONE_ONLINE_IN_ROOM                                     :In {RAW_STRING}'s game · {NUM} player{P "" s}
+STR_WARPZONE_ONLINE_YOUR_ROOM                                   :Your game · code {RAW_STRING} · {NUM} player{P "" s}
+STR_WARPZONE_ONLINE_QUEUE_STATUS                                :queue {RAW_STRING}: {NUM} waiting
+STR_WARPZONE_ONLINE_QUEUED                                      :Waiting for opponents ...
+STR_WARPZONE_ONLINE_OPENING                                     :Opening the room ...
+STR_WARPZONE_ONLINE_HOSTING                                     :Your server is open over Warpzone
+STR_WARPZONE_ONLINE_KNOCKING                                    :Waiting for the host to let you in ...
+STR_WARPZONE_ONLINE_DENIED                                      :The host did not let you in
+STR_WARPZONE_ONLINE_CLOSED                                      :The room was closed
+STR_WARPZONE_ONLINE_SERVER_STOPPED                              :Your server stopped: the room is closed
+STR_WARPZONE_ONLINE_SYNCING_MODS                                :Getting the room's mods ...
+STR_WARPZONE_ONLINE_SYNCING_PROGRESS                            :Getting the room's mods: {NUM} of {NUM} KiB
+STR_WARPZONE_ONLINE_WAITING_HOST                                :Waiting for the host's server ...
+STR_WARPZONE_ONLINE_CONNECTED                                   :Connecting to the host's server ...
+STR_WARPZONE_ONLINE_MATCH_FOUND                                 :Match found: starting ...
+STR_WARPZONE_ONLINE_MATCH_STARTING                              :Starting the ranked match ...
+STR_WARPZONE_ONLINE_MATCH_RUNNING                               :Ranked match: highest company value at the start of {NUM} wins
+STR_WARPZONE_ONLINE_MATCH_OVER                                  :{WHITE}Ranked match over: {RAW_STRING}
+STR_WARPZONE_ONLINE_MATCH_RESULT                                :Result: {RAW_STRING}
+STR_WARPZONE_ONLINE_MATCH_RATED                                 :Match {RAW_STRING}
+STR_WARPZONE_ONLINE_PLAYERS                                     :Players in this room
+STR_WARPZONE_ONLINE_NOBODY_YET                                  :Nobody else yet
+STR_WARPZONE_ONLINE_PEER_CONNECTING                             :connecting ...
+STR_WARPZONE_ONLINE_PEER_DIRECT                                 :direct, {NUM} ms
+STR_WARPZONE_ONLINE_PEER_RELAYED                                :relayed, {NUM} ms
+STR_WARPZONE_ONLINE_GAMES                                       :Games over Warpzone
+STR_WARPZONE_ONLINE_NO_GAMES                                    :None right now: host one
+STR_WARPZONE_ONLINE_ROOM_LINE                                   :{RAW_STRING} · {NUM}/{NUM} · {RAW_STRING} · {RAW_STRING}
+STR_WARPZONE_ONLINE_ROOM_MODS                                   :mods
+STR_WARPZONE_ONLINE_VIEW_OF                                     :{WHITE}{RAW_STRING}
+
 STR_INTRO_BASESET                                               :{BLACK}The currently selected base graphics set is missing {NUM} sprite{P "" s}. Please check for updates for the baseset.
 STR_INTRO_TRANSLATION                                           :{BLACK}This translation misses {NUM} string{P "" s}. Please help make OpenTTD better by signing up as translator. See readme.txt for details.
 

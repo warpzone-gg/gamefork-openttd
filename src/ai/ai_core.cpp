@@ -21,6 +21,8 @@
 #include "ai_info.hpp"
 #include "ai.hpp"
 
+#include "../warpzone_replay.h"
+
 #include "../safeguards.h"
 
 /* static */ uint AI::frame_counter = 0;
@@ -39,6 +41,8 @@
 
 	/* Clients shouldn't start AIs */
 	if (_networking && !_network_server) return;
+	/* Warpzone: neither do replays; the AIs' commands are in the log. */
+	if (_warpzone_replay_playing) return;
 
 	Backup<CompanyID> cur_company(_current_company, company);
 	Company *c = Company::Get(company);
@@ -245,6 +249,8 @@
 	if (!Company::IsValidAiID(company)) {
 		return;
 	}
+	/* Warpzone: replays run AI companies without scripts. */
+	if (Company::Get(company)->ai_instance == nullptr) return;
 
 	/* Queue the event */
 	Backup<CompanyID> cur_company(_current_company, company);

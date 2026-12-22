@@ -1,0 +1,24 @@
+# CI: every push to main and every pull request builds the Linux package.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    container: debian:12
+    steps:
+      - name: Packages
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential cmake ninja-build pkg-config git curl ca-certificates \
+            zip unzip file libsdl2-dev libfreetype-dev libharfbuzz-dev libfontconfig-dev libicu-dev liblzo2-dev \
+            liblzma-dev libpng-dev zlib1g-dev libcurl4-openssl-dev libfluidsynth-dev libopusfile-dev
+      - uses: actions/checkout@v4
+      - run: scripts/warpzone/build-release.sh linux

@@ -732,6 +732,16 @@ enum WindowClass : uint16_t {
 	 */
 	WC_HELPWIN,
 
+	WC_WARPZONE_HINTS, ///< Warpzone: controller glyph hints bar; %Window numbers: 0.
+	WC_WARPZONE_PROMPT, ///< Warpzone: three-answer prompt (sync); %Window numbers: 0.
+	WC_WARPZONE_SEATS, ///< Warpzone: the seat screen (players, companies, pause); %Window numbers: the seat.
+	WC_WARPZONE_WARP, ///< Warpzone: the warp menu; %Window numbers: 0.
+	WC_WARPZONE_REPLAY, ///< Warpzone: replay controls and the replay list; %Window numbers: 0 controls, 1 list.
+	WC_WARPZONE_FRIENDS, ///< Warpzone: friends, their games, watching; %Window numbers: 0.
+	WC_WARPZONE_MODS, ///< Warpzone: the Warpzone mod repository; %Window numbers: 0.
+	WC_WARPZONE_ONLINE, ///< Warpzone: online rooms, ranked queues, remote views; %Window numbers: 0.
+	WC_WARPZONE_REMOTE_VIEW, ///< Warpzone: the view of another player in the room; %Window numbers: the index.
+
 	WC_INVALID = 0xFFFF, ///< Invalid window.
 };
 

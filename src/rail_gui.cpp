@@ -53,7 +53,7 @@
 #include "safeguards.h"
 
 
-static RailType _cur_railtype;               ///< Rail type of the current build-rail toolbar.
+RailType _cur_railtype;                      ///< Rail type of the current build-rail toolbar. (Warpzone: not static, one per seat)
 static bool _remove_button_clicked;          ///< Flag whether 'remove' toggle-button is currently enabled
 static DiagDirection _build_depot_direction; ///< Currently selected depot direction
 static bool _convert_signal_button;          ///< convert signal button in the signal GUI pressed

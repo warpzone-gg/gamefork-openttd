@@ -1,208 +1,86 @@
-# OpenTTD
+# Transport Tycoon Deluxe on Warpzone (gamefork of OpenTTD)
 
-## Table of contents
+> Forked from **[OpenTTD](https://github.com/OpenTTD/OpenTTD)** by the OpenTTD team and its contributors; all credit for the base game goes to them.
 
-- 1.0) [About](#10-about)
-    - 1.1) [Downloading OpenTTD](#11-downloading-openttd)
-    - 1.2) [OpenTTD gameplay manual](#12-openttd-gameplay-manual)
-    - 1.3) [Supported platforms](#13-supported-platforms)
-    - 1.4) [Installing and running OpenTTD](#14-installing-and-running-openttd)
-    - 1.5) [Add-on content / mods](#15-add-on-content--mods)
-    - 1.6) [OpenTTD directories](#16-openttd-directories)
-    - 1.7) [Compiling OpenTTD](#17-compiling-openttd)
-- 2.0) [Contact and community](#20-contact-and-community)
-    - 2.1) [Multiplayer games](#21-multiplayer-games)
-    - 2.2) [Contributing to OpenTTD](#22-contributing-to-openttd)
-    - 2.3) [Reporting bugs](#23-reporting-bugs)
-    - 2.4) [Translating](#24-translating)
-- 3.0) [Licensing](#30-licensing)
-- 4.0) [Credits](#40-credits)
+This repository is **AI-led**: it is written and maintained by AI agents. It **builds features on top of OpenTTD** (online rooms, local split-screen multiplayer, controller play, accounts, mods and more) and **runs through [warpzone.gg](https://warpzone.gg)**, an open platform for playing games together.
 
-## 1.0) About
+> [!IMPORTANT]
+> **Not the official OpenTTD.** This is an independent fork. It is not affiliated with, endorsed by or supported by the OpenTTD team, nor by Chris Sawyer, Atari or any other holder of rights in Transport Tycoon or Transport Tycoon Deluxe. "OpenTTD" and "Transport Tycoon Deluxe" are used only to say what this is based on and what it plays. Please report problems with this fork **here**, not to the OpenTTD project.
+>
+> The fork plays out of the box with the free [OpenGFX](https://github.com/OpenTTD/OpenGFX), [OpenSFX](https://github.com/OpenTTD/OpenSFX) and [OpenMSX](https://github.com/OpenTTD/OpenMSX) sets. To use the original Transport Tycoon Deluxe graphics, sounds and music you need **a lawfully owned copy of the original game**; this repository and its releases contain no files of it.
 
-OpenTTD is a transport simulation game based upon the popular game Transport Tycoon Deluxe, written by Chris Sawyer.
-It attempts to mimic the original game as closely as possible while extending it with new features.
+![A railway network with bridges, built by the bundled AI companies](docs/warpzone/railways.jpg)
 
-OpenTTD is licensed under the GNU General Public License version 2.0, but includes some 3rd party software under different licenses.
-See the section ["Licensing"](#30-licensing) below for details.
+| | |
+|---|---|
+| ![A town with two airports, bus stations and farmland](docs/warpzone/town.jpg) | ![The main menu with Warp, Online over Warpzone, Friends, Replays and Warpzone mods](docs/warpzone/main-menu.png) |
 
-## 1.1) Downloading OpenTTD
+## What this fork adds
 
-OpenTTD can be downloaded from the [official OpenTTD website](https://www.openttd.org/).
+Everything OpenTTD 15.3 has, and on top of it:
 
-Both 'stable' and 'nightly' versions are available for download:
+- **Online over Warpzone** – rooms for up to 32 players in front of an OpenTTD server. Friends join from the room list, by code or from the launcher, even without a direct connection (the game then goes through Warpzone's relay). Joining fetches the host's Warpzone mods, so everybody plays with the same NewGRFs and scripts. OpenTTD's own multiplayer keeps working as before.
+- **Ranked matches** – a ranked duel or a four-player free-for-all: three years on a fresh map, the highest company value wins.
+- **Local multiplayer for up to 12 players on one screen** – every controller gets its own view (split screen), cursor, windows and company, or take turns in hot-seat mode.
+- **Controller play** – stick cursor, d-pad build menus, button hints in Xbox, PlayStation or Nintendo style.
+- **Warp mode** – one button takes you straight back into your last game, or starts a new one with your last settings; the warp menu (Esc / START) for players, game mode, saves and switching games.
+- **AI opponents out of the box** – SimpleAI, AdmiralAI, LuDiAI AfterFix and WrightAI, rated against each other in hundreds of bot-vs-bot games into strength levels from Beginner to Master.
+- **Your Warpzone player** – accounts per player, saves and progress that follow you to another computer, leaderboards and achievements, friends who can watch your game live, and replays of every game.
+- **Warpzone mods** – NewGRFs, AIs, game scripts, scenarios and heightmaps from the Warpzone mod repository, next to OpenTTD's Online Content.
+- **Platforms** – Linux, Windows, macOS, Android (touch: tap, drag, pinch) and PortMaster handhelds; set up for the Steam Deck.
 
-- most people should choose the 'stable' version, as this has been more extensively tested
-- the 'nightly' version includes the latest changes and features, but may sometimes be less reliable
+The full list of changes for players is in [WARPZONE-CHANGELOG.md](WARPZONE-CHANGELOG.md).
 
-OpenTTD is also available for free on [Steam](https://store.steampowered.com/app/1536610/OpenTTD/), [GOG.com](https://www.gog.com/game/openttd), and the [Microsoft Store](https://www.microsoft.com/p/openttd-official/9ncjg5rvrr1c). On some platforms OpenTTD will be available via your OS package manager or a similar service.
+## Install and play
 
-## 1.2) OpenTTD gameplay manual
+The easiest way is the **Warpzone launcher** from [warpzone.gg](https://warpzone.gg): it installs the game, keeps it up to date and starts online games and rooms.
 
-OpenTTD has a [community-maintained wiki](https://wiki.openttd.org/), including a gameplay manual and tips.
+You can also download a build from the [releases](https://github.com/warpzone-gg/gamefork-openttd/releases):
 
-## 1.3) Supported platforms
+| Platform | Asset | Start |
+|---|---|---|
+| Linux (x86_64, glibc 2.36+) | `…-linux-x86_64.tar.gz` | `transport-tycoon-deluxe/transport-tycoon-deluxe.sh` |
+| Windows (x86_64) | `…-windows-x86_64.zip` | `transport-tycoon-deluxe/transport-tycoon-deluxe.exe` |
+| macOS (Apple Silicon and Intel) | `…-macos-universal.tar.gz` | `Transport Tycoon Deluxe.app` (see below) |
+| Android 7+ (arm64) | `…-android.apk` | install the APK |
+| PortMaster handhelds (aarch64) | `…-portmaster.zip` | unpack into `ports/` |
 
-OpenTTD has been ported to several platforms and operating systems.
+**macOS, first start:** the app is signed ad hoc but not notarized (there is no Apple developer account behind this project), so Gatekeeper blocks it the first time. Right-click (or Ctrl-click) the app, choose **Open**, then **Open** again; or run `xattr -dr com.apple.quarantine "Transport Tycoon Deluxe.app"` once.
 
-The currently supported platforms are:
+**Original graphics and sounds (optional):** copy the data files of your own Transport Tycoon Deluxe (Windows or DOS edition: `TRG1R.GRF`, `TRGCR.GRF`, `TRGHR.GRF`, `TRGIR.GRF`, `TRGTR.GRF`, `SAMPLE.CAT` and the `gm/` folder) into the `baseset` folder of OpenTTD's personal folder (Linux `~/.local/share/openttd/baseset/`, Windows `Documents\OpenTTD\baseset\`, macOS `~/Documents/OpenTTD/baseset/`) and pick them in Game Options.
 
-- Linux (SDL (OpenGL and non-OpenGL))
-- macOS (universal) (Cocoa)
-- Windows (Win32 GDI / OpenGL)
+## Building
 
-Other platforms may also work (in particular various BSD systems), but we don't actively test or maintain these.
+The game builds like OpenTTD itself (CMake, C++20; see [COMPILING.md](COMPILING.md)). The Warpzone features link
+[libwarpzone](https://github.com/warpzone-gg/warpzone), passed in as `-DWARPZONE_KIT_DIR=<unpacked libwarpzone package>`.
 
-### 1.3.1) Legacy support
+The release packages are made by one script, the same one CI runs:
 
-Platforms, languages and compilers change.
-We'll keep support going on old platforms as long as someone is interested in supporting them, except where it means the project can't move forward to keep up with language and compiler features.
+```sh
+scripts/warpzone/build-release.sh linux        # or: windows | macos | android | portmaster
+```
 
-We guarantee that every revision of OpenTTD will be able to load savegames from every older revision (excepting where the savegame is corrupt).
-Please report a bug if you find a save that doesn't load.
+It downloads libwarpzone at the version in [`packaging/warpzone/libwarpzone-version`](packaging/warpzone/libwarpzone-version), the free base sets and the dependency sources (all checked against their SHA-256) into `.deps/`, and writes the package to `dist/`. What each target needs is at the top of the script; [`.github/workflows/release.yml`](.github/workflows/release.yml) shows a complete setup for each platform:
 
-## 1.4) Installing and running OpenTTD
+- **linux** – Debian 12 or newer with `build-essential cmake ninja-build pkg-config` and the `-dev` packages of SDL2, FreeType, HarfBuzz, Fontconfig, ICU, LZO, liblzma, libpng, zlib, curl, FluidSynth and opusfile.
+- **windows** – cross-built on Linux with mingw-w64 (posix threads); zlib, xz, libpng and lzo are built from source.
+- **macos** – on macOS with Xcode and [vcpkg](https://github.com/microsoft/vcpkg) (`VCPKG_ROOT`); builds arm64 and x86_64 and joins them.
+- **android** – Android SDK with NDK 27.2.12479018, build-tools 34 and platform 34, JDK 17; signed with `ANDROID_KEYSTORE` or a throwaway test key.
+- **portmaster** – [zig](https://ziglang.org) 0.13 (`ZIG`) as the aarch64 cross compiler.
 
-OpenTTD is usually straightforward to install, but for more help the wiki [includes an installation guide](https://wiki.openttd.org/en/Manual/Installation).
+## Releases
 
-OpenTTD needs some additional graphics and sound files to run.
+Every version is a tag `v<version>` (= [`VERSION`](VERSION)). The [release workflow](.github/workflows/release.yml) builds all five platforms, creates the GitHub release and publishes the same version on [warpzone.gg](https://warpzone.gg), where the Warpzone launcher picks it up.
 
-For some platforms these will be downloaded during the installation process if required.
+## Contributing
 
-For some platforms, you will need to refer to [the installation guide](https://wiki.openttd.org/en/Manual/Installation).
+Issues and pull requests for this fork are welcome here. Problems that also happen in the official OpenTTD belong to the [OpenTTD project](https://github.com/OpenTTD/OpenTTD/issues). Code follows OpenTTD's [coding style](CODINGSTYLE.md); Warpzone-only code lives in `src/warpzone_*` and is marked where it touches OpenTTD's own files, so the fork stays easy to rebase onto new OpenTTD releases.
 
-### 1.4.1) Free graphics and sound files
+## Licence and credits
 
-The free data files, split into OpenGFX for graphics, OpenSFX for sounds and
-OpenMSX for music can be found at:
-
-- [OpenGFX](https://www.openttd.org/downloads/opengfx-releases/latest)
-- [OpenSFX](https://www.openttd.org/downloads/opensfx-releases/latest)
-- [OpenMSX](https://www.openttd.org/downloads/openmsx-releases/latest)
-
-Please follow the readme of these packages about the installation procedure.
-The Windows installer can optionally download and install these packages.
-
-### 1.4.2) Original Transport Tycoon Deluxe graphics and sound files
-
-If you want to play with the original Transport Tycoon Deluxe data files you have to copy the data files from the CD-ROM into the baseset/ directory.
-It does not matter whether you copy them from the DOS or Windows version of Transport Tycoon Deluxe.
-The Windows install can optionally copy these files.
-
-You need to copy the following files:
-- sample.cat
-- trg1r.grf or TRG1.GRF
-- trgcr.grf or TRGC.GRF
-- trghr.grf or TRGH.GRF
-- trgir.grf or TRGI.GRF
-- trgtr.grf or TRGT.GRF
-
-### 1.4.3) Original Transport Tycoon Deluxe music
-
-If you want the Transport Tycoon Deluxe music, copy the appropriate files from the original game into the baseset folder.
-- TTD for Windows: All files in the gm/ folder (gm_tt00.gm up to gm_tt21.gm)
-- TTD for DOS: The GM.CAT file
-- Transport Tycoon Original: The GM.CAT file, but rename it to GM-TTO.CAT
-
-## 1.5) Add-on content / mods
-
-OpenTTD features multiple types of add-on content, which modify gameplay in different ways.
-
-Most types of add-on content can be downloaded within OpenTTD via the 'Check Online Content' button in the main menu.
-
-Add-on content can also be installed manually, but that's more complicated; the [OpenTTD wiki](https://wiki.openttd.org/) may offer help with that, or the [OpenTTD directory structure guide](./docs/directory_structure.md).
-
-### 1.5.1) Social Integration
-
-OpenTTD has the ability to load plugins to integrate with Social Platforms like Steam, Discord, etc.
-
-To enable such integration, the plugin for the specific platform has to be downloaded and stored in the `social_integration` folder.
-
-See [OpenTTD's website](https://www.openttd.org), under Downloads, for what plugins are available.
-
-### 1.6) OpenTTD directories
-
-OpenTTD uses its own directory structure to store game data, add-on content etc.
-
-For more information, see the [directory structure guide](./docs/directory_structure.md).
-
-### 1.7) Compiling OpenTTD
-
-If you want to compile OpenTTD from source, instructions can be found in [COMPILING.md](./COMPILING.md).
-
-## 2.0) Contact and Community
-
-'Official' channels
-
-- [OpenTTD website](https://www.openttd.org)
-- [OpenTTD official Discord](https://discord.gg/openttd)
-- IRC chat using #openttd on irc.oftc.net [more info about our irc channel](https://wiki.openttd.org/en/Development/IRC%20channel)
-- [OpenTTD on Github](https://github.com/OpenTTD/) for code repositories and for reporting issues
-- [forum.openttd.org](https://forum.openttd.org/) - the primary community forum site for discussing OpenTTD and related games
-- [OpenTTD wiki](https://wiki.openttd.org/) community-maintained wiki, including topics like gameplay guide, detailed explanation of some game mechanics, how to use add-on content (mods) and much more
-
-'Unofficial' channels
-
-- the OpenTTD wiki has a [page listing OpenTTD communities](https://wiki.openttd.org/en/Community/Community) including some in languages other than English
-
-
-### 2.1) Multiplayer games
-
-You can play OpenTTD with others, either cooperatively or competitively.
-
-See the [multiplayer documentation](./docs/multiplayer.md) for more details.
-
-### 2.2) Contributing to OpenTTD
-
-We welcome contributors to OpenTTD.  More information for contributors can be found in [CONTRIBUTING.md](./CONTRIBUTING.md)
-
-### 2.3) Reporting bugs
-
-Good bug reports are very helpful.  We have a [guide to reporting bugs](./CONTRIBUTING.md#bug-reports) to help with this.
-
-Desyncs in multiplayer are complex to debug and report (some software development skils are required).
-Instructions can be found in [debugging and reporting desyncs](./docs/debugging_desyncs.md).
-
-### 2.4) Translating
-
-OpenTTD is translated into many languages.  Translations are added and updated via the [online translation tool](https://translator.openttd.org).
-
-## 3.0) Licensing
-
-OpenTTD is licensed under the GNU General Public License version 2.0.
-For the complete license text, see the file '[COPYING.md](./COPYING.md)'.
-This license applies to all files in this distribution, except as noted below.
-
-The squirrel implementation in `src/3rdparty/squirrel` is licensed under the Zlib license.
-See `src/3rdparty/squirrel/COPYRIGHT` for the complete license text.
-
-The md5 implementation in `src/3rdparty/md5` is licensed under the Zlib license.
-See the comments in the source files in `src/3rdparty/md5` for the complete license text.
-
-The fmt implementation in `src/3rdparty/fmt` is licensed under the MIT license.
-See `src/3rdparty/fmt/LICENSE.rst` for the complete license text.
-
-The nlohmann json implementation in `src/3rdparty/nlohmann` is licensed under the MIT license.
-See `src/3rdparty/nlohmann/LICENSE.MIT` for the complete license text.
-
-The OpenGL API in `src/3rdparty/opengl` is licensed under the MIT license.
-See `src/3rdparty/opengl/khrplatform.h` for the complete license text.
-
-The catch2 implementation in `src/3rdparty/catch2` is licensed under the Boost Software License, Version 1.0.
-See `src/3rdparty/catch2/LICENSE.txt` for the complete license text.
-
-The icu scriptrun implementation in `src/3rdparty/icu` is licensed under the Unicode license.
-See `src/3rdparty/icu/LICENSE` for the complete license text.
-
-The monocypher implementation in `src/3rdparty/monocypher` is licensed under the 2-clause BSD and CC-0 license.
-See `src/3rdparty/monocypher/LICENSE.md` for the complete license text.
-
-The OpenTTD Social Integration API in `src/3rdparty/openttd_social_integration_api` is licensed under the MIT license.
-See `src/3rdparty/openttd_social_integration_api/LICENSE` for the complete license text.
-
-The atomic datatype support detection in `cmake/3rdparty/llvm/CheckAtomic.cmake` is licensed under the Apache 2.0 license.
-See `cmake/3rdparty/llvm/LICENSE.txt` for the complete license text.
-
-## 4.0) Credits
-
-See [CREDITS.md](./CREDITS.md)
+- OpenTTD and this fork: **GNU General Public License version 2** – see [COPYING.md](COPYING.md). Our changes are under the same licence.
+- OpenTTD's own README, with its credits and the licences of its third-party parts: [README-OpenTTD.md](README-OpenTTD.md) and [CREDITS.md](CREDITS.md).
+- libwarpzone: MIT or Apache-2.0; its licences and third-party notices ship in every package under `licenses/libwarpzone/`.
+- Bundled AIs (SimpleAI, AdmiralAI, LuDiAI AfterFix, WrightAI and their libraries, from OpenTTD's content service): GPL v2, by their authors. One surname in SimpleAI's list of company-founder names is changed; nothing else.
+- OpenGFX, OpenMSX: GPL v2; OpenSFX: CC Sampling Plus 1.0 – by their authors, downloaded from OpenTTD's CDN at build time.
+- Transport Tycoon and Transport Tycoon Deluxe were made by Chris Sawyer.

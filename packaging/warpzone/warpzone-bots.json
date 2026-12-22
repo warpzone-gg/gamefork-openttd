@@ -1,0 +1,67 @@
+{
+ "about": "Warpzone bot pool: bundled AIs (ai/*.tar, GPL v2, from BaNaNaS) with settings, rated by scripts/warpzone/bot-ladder.py (Elo from headless bot-vs-bot matches). Levels in the game follow the ratings.",
+ "bots": [
+  {
+   "id": "simple-calm",
+   "ai": "SimpleAI",
+   "settings": {
+    "use_trains": 0,
+    "waiting_time": 180,
+    "max_roadvehs": 5,
+    "slowdown": 3
+   },
+   "rating": 696.2,
+   "matches": 48
+  },
+  {
+   "id": "wright",
+   "ai": "WrightAI",
+   "settings": {},
+   "rating": 864.3,
+   "matches": 48
+  },
+  {
+   "id": "simple",
+   "ai": "SimpleAI",
+   "settings": {},
+   "rating": 935.7,
+   "matches": 48
+  },
+  {
+   "id": "simple-busy",
+   "ai": "SimpleAI",
+   "settings": {
+    "waiting_time": 0,
+    "max_roadvehs": 25,
+    "max_transported": 80
+   },
+   "rating": 1028.3,
+   "matches": 48
+  },
+  {
+   "id": "ludi",
+   "ai": "LuDiAI AfterFix",
+   "settings": {},
+   "rating": 1081.3,
+   "matches": 48
+  },
+  {
+   "id": "admiral",
+   "ai": "AdmiralAI",
+   "settings": {},
+   "rating": 1163.1,
+   "matches": 48
+  },
+  {
+   "id": "ludi-road",
+   "ai": "LuDiAI AfterFix",
+   "settings": {
+    "rail_support": 0,
+    "water_support": 0,
+    "air_support": 0
+   },
+   "rating": 1231.0,
+   "matches": 48
+  }
+ ]
+}

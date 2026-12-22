@@ -19,6 +19,10 @@
 
 #include "table/strings.h"
 
+#include "../../company_func.h"
+#include "../../openttd.h"
+#include "../../warpzone_seats.h"
+
 #include "../../safeguards.h"
 
 static std::vector<std::unique_ptr<NetworkGameSocketHandler>> _deferred_deletions;
@@ -41,6 +45,7 @@ NetworkRecvStatus NetworkGameSocketHandler::CloseConnection(bool)
 {
 	/* Clients drop back to the main menu */
 	if (!_network_server && _networking) {
+		if (_game_mode == GM_NORMAL) WarpzoneClientConnectionLost(_local_company); // Warpzone: join again by ourselves
 		ClientNetworkEmergencySave();
 		_switch_mode = SM_MENU;
 		_networking = false;

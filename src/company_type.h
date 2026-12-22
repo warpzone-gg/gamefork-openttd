@@ -72,6 +72,9 @@ enum CompanyCtrlAction : uint8_t {
 	CCA_NEW,    ///< Create a new company.
 	CCA_NEW_AI, ///< Create a new AI company.
 	CCA_DELETE, ///< Delete a company.
+	CCA_WARPZONE_LOCAL, ///< Warpzone: create a new human company for a local seat (offline only).
+	CCA_WARPZONE_TO_AI, ///< Warpzone: hand a human company to an AI (offline only).
+	CCA_WARPZONE_FROM_AI, ///< Warpzone: take a company back from its AI (offline only).
 
 	CCA_END,    ///< Sentinel for end.
 };

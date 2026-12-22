@@ -39,6 +39,8 @@
 #include "opengl.h"
 #endif /* WITH_OPENGL */
 
+#include "../warpzone_settings.h"
+
 #include "../safeguards.h"
 
 /* Missing define in MinGW headers. */
@@ -158,7 +160,17 @@ bool VideoDriver_Win32Base::MakeWindow(bool full_screen, bool resize)
 		this->main_wnd = 0;
 	}
 
-	if (full_screen) {
+	/* Warpzone: borderless (and "fullscreen at desktop resolution" on the first start) use the desktop size. */
+	if (full_screen && (_warpzone_borderless || _warpzone_desktop_resolution)) {
+		Dimension desktop = this->GetScreenSize();
+		this->width = this->width_org = desktop.width;
+		this->height = this->height_org = desktop.height;
+		_warpzone_desktop_resolution = false;
+	}
+
+	if (full_screen && _warpzone_borderless) {
+		/* Warpzone: a borderless window over the desktop, no display mode change. */
+	} else if (full_screen) {
 		DEVMODE settings{};
 		settings.dmSize = sizeof(settings);
 		settings.dmFields =
@@ -191,7 +203,7 @@ bool VideoDriver_Win32Base::MakeWindow(bool full_screen, bool resize)
 		}
 	} else if (this->fullscreen) {
 		/* restore display? */
-		ChangeDisplaySettings(nullptr, 0);
+		if (!_warpzone_borderless) ChangeDisplaySettings(nullptr, 0); // Warpzone: borderless never changed it
 		/* restore the resolution */
 		this->width = _bck_resolution.width;
 		this->height = _bck_resolution.height;

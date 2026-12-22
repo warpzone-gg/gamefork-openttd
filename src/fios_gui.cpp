@@ -36,6 +36,8 @@
 #include "table/sprites.h"
 #include "table/strings.h"
 
+#include "warpzone_sync.h"
+
 #include "safeguards.h"
 
 LoadCheckData _load_check_data;    ///< Data loaded from save during SL_LOAD_CHECK.
@@ -728,6 +730,13 @@ public:
 
 				if (FiosBrowseTo(file)) {
 					/* Changed directory, need refresh. */
+					this->InvalidateData(SLIWD_RESCAN_FILES);
+					break;
+				}
+
+				/* Warpzone: a cloud save is downloaded first, then listed as a local one. */
+				if (WarpzoneSyncIsCloudSave(*file)) {
+					WarpzoneSyncDownloadCloudSave(*file);
 					this->InvalidateData(SLIWD_RESCAN_FILES);
 					break;
 				}

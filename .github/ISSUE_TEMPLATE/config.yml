@@ -1,5 +1,5 @@
-blank_issues_enabled: false
+blank_issues_enabled: true
 contact_links:
-- name: Suggestions and ideas?
-  url: https://www.tt-forums.net/viewforum.php?f=32
-  about: Have a suggestion or an idea for a cool new feature? Post them on our forum!
+  - name: A problem that also happens in the official OpenTTD
+    url: https://github.com/OpenTTD/OpenTTD/issues
+    about: Bugs in OpenTTD itself belong to the OpenTTD project.

@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "crashlog.h"
+#include "warpzone_report.h"
 #include "survey.h"
 #include "gamelog.h"
 #include "map_func.h"
@@ -320,6 +321,7 @@ void CrashLog::MakeCrashLog()
 	}
 
 	this->TryExecute("survey", [this]() { this->SendSurvey(); return true; });
+	this->TryExecute("warpzone", [this]() { WarpzoneReportCrash(this->survey); return true; });
 }
 
 /**

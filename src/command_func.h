@@ -13,6 +13,7 @@
 #include "command_type.h"
 #include "network/network_type.h"
 #include "company_type.h"
+#include "warpzone_replay.h"
 #include "company_func.h"
 #include "core/backup_type.hpp"
 #include "misc/endian_buffer.hpp"
@@ -287,6 +288,9 @@ protected:
 		/* Do not even think about executing out-of-bounds tile-commands. */
 		if (tile != 0 && (tile >= Map::Size() || (!IsValidTile(tile) && !GetCommandFlags<Tcmd>().Test(CommandFlag::AllTiles)))) return false;
 
+		/* Warpzone: a replay or a watched game plays only its logged commands. */
+		if (WarpzoneReplayBlocks(network_command)) return false;
+
 		auto [err, estimate_only, only_sending] = InternalPostBefore(Tcmd, GetCommandFlags<Tcmd>(), tile, err_message, network_command);
 		if (err) return false;
 
@@ -395,6 +399,9 @@ protected:
 		}
 
 		if (desync_log) LogCommandExecution(Tcmd, err_message, EndianBufferWriter<CommandDataBuffer>::FromValue(args), false);
+
+		/* Warpzone: the replay logs every command that runs. */
+		if (_warpzone_replay_recording) WarpzoneReplayRecord(Tcmd, err_message, cur_company.GetOriginalValue(), EndianBufferWriter<CommandDataBuffer>::FromValue(args));
 
 		/* Actually try and execute the command. */
 		Tret res2 = std::apply(CommandTraits<Tcmd>::proc, std::tuple_cat(std::make_tuple(flags | DoCommandFlag::Execute), args));

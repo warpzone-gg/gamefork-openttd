@@ -47,6 +47,8 @@
 #include "table/strings.h"
 #include "table/company_face.h"
 
+#include "warpzone_replay.h"
+
 #include "safeguards.h"
 
 void ClearEnginesHiddenFlagOfCompany(CompanyID cid);
@@ -884,8 +886,8 @@ CommandCost CmdCompanyCtrl(DoCommandFlags flags, CompanyCtrlAction cca, CompanyI
 
 	switch (cca) {
 		case CCA_NEW: { // Create a new company
-			/* This command is only executed in a multiplayer game */
-			if (!_networking) return CMD_ERROR;
+			/* This command is only executed in a multiplayer game (Warpzone: or its replay) */
+			if (!_networking && !_warpzone_replay_playing) return CMD_ERROR;
 
 			/* Has the network client a correct ClientID? */
 			if (!flags.Test(DoCommandFlag::Execute)) return CommandCost();
@@ -986,6 +988,39 @@ CommandCost CmdCompanyCtrl(DoCommandFlags flags, CompanyCtrlAction cca, CompanyI
 			if (StoryPage::GetNumItems() == 0 || Goal::GetNumItems() == 0) InvalidateWindowData(WC_MAIN_TOOLBAR, 0);
 			InvalidateWindowData(WC_CLIENT_LIST, 0);
 
+			break;
+		}
+
+		/* Warpzone: local multiplayer on one computer (warpzone_seats.cpp). */
+		case CCA_WARPZONE_LOCAL: {
+			if (_networking) return CMD_ERROR;
+			if (!Company::CanAllocateItem()) return CMD_ERROR;
+			if (!flags.Test(DoCommandFlag::Execute)) return CommandCost();
+			Company *c = DoStartupNewCompany(false);
+			if (c == nullptr) return CMD_ERROR;
+			MarkWholeScreenDirty();
+			break;
+		}
+
+		case CCA_WARPZONE_TO_AI: {
+			if (_networking) return CMD_ERROR;
+			Company *c = Company::GetIfValid(company_id);
+			if (c == nullptr || c->is_ai) return CMD_ERROR;
+			if (!flags.Test(DoCommandFlag::Execute)) return CommandCost();
+			c->is_ai = true;
+			AI::StartNew(c->index);
+			MarkWholeScreenDirty();
+			break;
+		}
+
+		case CCA_WARPZONE_FROM_AI: {
+			if (_networking) return CMD_ERROR;
+			Company *c = Company::GetIfValid(company_id);
+			if (c == nullptr || !c->is_ai) return CMD_ERROR;
+			if (!flags.Test(DoCommandFlag::Execute)) return CommandCost();
+			AI::Stop(c->index);
+			c->is_ai = false;
+			MarkWholeScreenDirty();
 			break;
 		}
 

@@ -73,6 +73,8 @@
 
 #include "dropdown_common_type.h"
 
+#include "warpzone_pad.h"
+
 #include "safeguards.h"
 
 
@@ -2600,4 +2602,14 @@ void AllocateToolbar()
 	} else {
 		new MainToolbarWindow(_toolb_normal_desc);
 	}
+}
+
+/** Warpzone: a controller button runs a main toolbar hotkey (warpzone_pad.cpp). */
+void WarpzoneMainToolbarHotkey(WarpzoneToolbarAction action)
+{
+	if (_game_mode != GM_NORMAL) return;
+	Window *w = FindWindowById(WC_MAIN_TOOLBAR, 0);
+	if (w == nullptr) return;
+	static const int hotkeys[] = {MTHK_PAUSE, MTHK_SMALLMAP, MTHK_BUILD_RAIL, MTHK_BUILD_ROAD, MTHK_BUILD_DOCKS, MTHK_BUILD_AIRPORT, MTHK_TERRAFORM};
+	w->OnHotkey(hotkeys[action]);
 }

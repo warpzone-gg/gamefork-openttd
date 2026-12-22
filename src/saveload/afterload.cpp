@@ -73,6 +73,8 @@
 
 #include "table/strings.h"
 
+#include "../warpzone_replay.h"
+
 #include "../safeguards.h"
 
 extern Company *DoStartupNewCompany(bool is_ai, CompanyID company = CompanyID::Invalid());
@@ -3423,7 +3425,7 @@ bool AfterLoadGame()
 	 *  a company does not exist yet. So create one here.
 	 * 1 exception: network-games. Those can have 0 companies
 	 *   But this exception is not true for non-dedicated network servers! */
-	if (!_networking || (_networking && _network_server && !_network_dedicated)) {
+	if ((!_networking || (_networking && _network_server && !_network_dedicated)) && !_warpzone_replay_playing) { // Warpzone: a replay keeps its companies
 		CompanyID first_human_company = GetFirstPlayableCompanyID();
 		if (!Company::IsValidID(first_human_company)) {
 			Company *c = DoStartupNewCompany(false, first_human_company);

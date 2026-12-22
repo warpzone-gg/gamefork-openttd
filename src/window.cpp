@@ -42,6 +42,10 @@
 
 #include "table/strings.h"
 
+#include "warpzone_pad.h"
+#include "warpzone_seats.h"
+#include "warpzone_sync.h"
+
 #include "safeguards.h"
 
 /** Values for _settings_client.gui.auto_scrolling */
@@ -933,6 +937,7 @@ static void DrawOverlappedWindow(Window *w, int left, int top, int right, int bo
 	dp->pitch = _screen.pitch;
 	dp->dst_ptr = BlitterFactory::GetCurrentBlitter()->MoveTo(_screen.dst_ptr, left, top);
 	dp->zoom = ZoomLevel::Min;
+	WarpzoneSeatScope seat_scope(w->warpzone_seat); // Warpzone: drawn as the seat that owns it
 	w->OnPaint();
 }
 
@@ -958,6 +963,19 @@ void DrawOverlappedWindowForAll(int left, int top, int right, int bottom)
 			/* Window w intersects with the rectangle => needs repaint */
 			DrawOverlappedWindow(w, std::max(left, w->left), std::max(top, w->top), std::min(right, w->left + w->width), std::min(bottom, w->top + w->height));
 		}
+	}
+
+	/* Warpzone: the cursors of the other seats on top of everything. */
+	if (_warpzone_split) {
+		DrawPixelInfo *dp = _cur_dpi;
+		dp->width = right - left;
+		dp->height = bottom - top;
+		dp->left = left;
+		dp->top = top;
+		dp->pitch = _screen.pitch;
+		dp->dst_ptr = BlitterFactory::GetCurrentBlitter()->MoveTo(_screen.dst_ptr, left, top);
+		dp->zoom = ZoomLevel::Min;
+		WarpzoneSeatsDrawCursors(left, top, right, bottom);
 	}
 }
 
@@ -1108,6 +1126,9 @@ void Window::Close([[maybe_unused]] int data)
 
 	*this->z_position = nullptr;
 
+	WarpzoneSeatScope seat_scope(this->warpzone_seat); // Warpzone: closed as the seat that owns it
+	WarpzoneSeatWindowClosed(this);
+
 	if (_thd.window_class == this->window_class &&
 			_thd.window_number == this->window_number) {
 		ResetObjectToPlace();
@@ -1153,7 +1174,7 @@ Window::~Window()
 Window *FindWindowById(WindowClass cls, WindowNumber number)
 {
 	for (Window *w : Window::Iterate()) {
-		if (w->window_class == cls && w->window_number == number) return w;
+		if (w->window_class == cls && w->window_number == number && WarpzoneSeatSees(w)) return w;
 	}
 
 	return nullptr;
@@ -1168,7 +1189,7 @@ Window *FindWindowById(WindowClass cls, WindowNumber number)
 Window *FindWindowByClass(WindowClass cls)
 {
 	for (Window *w : Window::Iterate()) {
-		if (w->window_class == cls) return w;
+		if (w->window_class == cls && WarpzoneSeatSees(w)) return w;
 	}
 
 	return nullptr;
@@ -1181,7 +1202,8 @@ Window *FindWindowByClass(WindowClass cls)
  */
 Window *GetMainWindow()
 {
-	Window *w = FindWindowById(WC_MAIN_WINDOW, 0);
+	Window *w = FindWindowById(WC_MAIN_WINDOW, WarpzoneSeatViewNumber()); // Warpzone: the active seat's view
+	if (w == nullptr) w = FindWindowById(WC_MAIN_WINDOW, 0);
 	assert(w != nullptr);
 	return w;
 }
@@ -1194,6 +1216,15 @@ Window *GetMainWindow()
  */
 void CloseWindowById(WindowClass cls, WindowNumber number, bool force, int data)
 {
+	/* Warpzone: with split screen every seat may have one; tool windows close only for the active seat. */
+	if (_warpzone_split) {
+		for (Window *w : Window::Iterate()) {
+			if (w->window_class != cls || w->window_number != number) continue;
+			if (WarpzoneSeatScopedClose(cls) && !WarpzoneSeatSees(w)) continue;
+			if (force || !w->flags.Test(WindowFlag::Sticky)) w->Close(data);
+		}
+		return;
+	}
 	Window *w = FindWindowById(cls, number);
 	if (w != nullptr && (force || !w->flags.Test(WindowFlag::Sticky))) {
 		w->Close(data);
@@ -1209,6 +1240,7 @@ void CloseWindowByClass(WindowClass cls, int data)
 	/* Note: the container remains stable, even when deleting windows. */
 	for (Window *w : Window::Iterate()) {
 		if (w->window_class == cls) {
+			if (WarpzoneSeatScopedClose(cls) && !WarpzoneSeatSees(w)) continue; // Warpzone: another seat's tool
 			w->Close(data);
 		}
 	}
@@ -1337,6 +1369,7 @@ static uint GetWindowZPriority(WindowClass wc)
 			[[fallthrough]];
 
 		case WC_DROPDOWN_MENU:
+		case WC_WARPZONE_WARP: // Warpzone: the warp menu covers the toolbars
 			++z_priority;
 			[[fallthrough]];
 
@@ -1684,9 +1717,11 @@ restart:
  */
 Point GetToolbarAlignedWindowPosition(int window_width)
 {
+	Point pt;
+	if (WarpzoneSeatToolbarPosition(window_width, pt)) return pt; // Warpzone: at the top of the seat's view
 	const Window *w = FindWindowById(WC_MAIN_TOOLBAR, 0);
 	assert(w != nullptr);
-	Point pt = { _current_text_dir == TD_RTL ? w->left : (w->left + w->width) - window_width, w->top + w->height };
+	pt = { _current_text_dir == TD_RTL ? w->left : (w->left + w->width) - window_width, w->top + w->height };
 	return pt;
 }
 
@@ -1759,6 +1794,8 @@ static Point LocalGetWindowPlacement(const WindowDesc &desc, int16_t sm_width, i
 			}
 		}
 	}
+
+	if (WarpzoneSeatPlaceWindow(desc, default_width, default_height, pt)) return pt; // Warpzone: in the seat's view
 
 	switch (desc.default_pos) {
 		case WDP_ALIGN_TOOLBAR: // Align to the toolbar
@@ -1845,7 +1882,7 @@ Window::Window(WindowDesc &desc) : window_desc(desc), scale(_gui_scale), mouse_c
 Window *FindWindowFromPt(int x, int y)
 {
 	for (Window *w : Window::IterateFromFront()) {
-		if (MayBeShown(w) && IsInsideBS(x, w->left, w->width) && IsInsideBS(y, w->top, w->height)) {
+		if (MayBeShown(w) && IsInsideBS(x, w->left, w->width) && IsInsideBS(y, w->top, w->height) && WarpzoneSeatSeesAt(w)) {
 			return w;
 		}
 	}
@@ -1865,6 +1902,7 @@ void InitWindowSystem()
 	_last_scroll_window = nullptr;
 	_scrolling_viewport = false;
 	_mouse_hovering = false;
+	WarpzoneSeatsReset(); // Warpzone: the seats' window state points to closed windows
 
 	SetupWidgetDimensions();
 	NWidgetLeaf::InvalidateDimensionCache(); // Reset cached sizes of several widgets.
@@ -2652,6 +2690,8 @@ void HandleToolbarHotkey(int hotkey)
  */
 void HandleKeypress(uint keycode, char32_t key)
 {
+	WarpzonePadKeyboardUsed(); // Warpzone: keyboard in use, hide controller glyphs
+
 	/* World generation is multithreaded and messes with companies.
 	 * But there is no company related window open anyway, so _current_company is not used. */
 	assert(HasModalProgress() || IsLocalCompany());
@@ -3043,6 +3083,7 @@ static void CheckSoftLimit()
 		Window *last_deletable = nullptr;
 		for (Window *w : Window::IterateFromFront()) {
 			if (w->window_class == WC_MAIN_WINDOW || IsVitalWindow(w) || w->flags.Test(WindowFlag::Sticky)) continue;
+			if (!WarpzoneSeatSees(w)) continue; // Warpzone: every seat has its own limit
 
 			last_deletable = w;
 			deletable_count++;
@@ -3069,6 +3110,9 @@ void InputLoop()
 
 	/* Process scheduled window deletion. */
 	Window::DeleteClosedWindows();
+
+	WarpzonePadPoll(); // Warpzone: the controller moves the cursor and clicks
+	WarpzoneSyncTick(); // Warpzone: sync prompts, achievements, scores
 
 	/* HandleMouseEvents was already called for this tick */
 	HandleMouseEvents();
@@ -3384,7 +3428,7 @@ void CloseConstructionWindows()
 {
 	/* Note: the container remains stable, even when deleting windows. */
 	for (Window *w : Window::Iterate()) {
-		if (w->window_desc.flags.Test(WindowDefaultFlag::Construction)) {
+		if (w->window_desc.flags.Test(WindowDefaultFlag::Construction) && WarpzoneSeatSees(w)) { // Warpzone: only the active seat's
 			w->Close();
 		}
 	}
@@ -3593,6 +3637,8 @@ void RelocateAllWindows(int neww, int newh)
 
 		EnsureVisibleCaption(w, left, top);
 	}
+
+	WarpzoneSeatsLayout(); // Warpzone: split screen views follow the new size
 }
 
 /**
@@ -3601,6 +3647,27 @@ void RelocateAllWindows(int neww, int newh)
  */
 void PickerWindowBase::Close([[maybe_unused]] int data)
 {
+	WarpzoneSeatScope seat_scope(this->warpzone_seat); // Warpzone: the picker's seat
 	ResetObjectToPlace();
 	this->Window::Close();
+}
+
+/**
+ * Warpzone: swap window.cpp's input state with that of another seat.
+ * @param state The seat's state.
+ */
+void WarpzoneSwapWindowInput(WarpzoneWindowInput &state)
+{
+	std::swap(_drag_delta, state.drag_delta);
+	std::swap(_mouseover_last_w, state.mouseover_last_w);
+	std::swap(_last_scroll_window, state.last_scroll_window);
+	std::swap(_focused_window, state.focused_window);
+	std::swap(_dragging_window, state.dragging_window);
+	std::swap(_scrolling_viewport, state.scrolling_viewport);
+	std::swap(_mouse_hovering, state.mouse_hovering);
+	SpecialMouseMode mode = _special_mouse_mode;
+	_special_mouse_mode = static_cast<SpecialMouseMode>(state.special_mouse_mode);
+	state.special_mouse_mode = static_cast<uint8_t>(mode);
+	std::swap(_cursorpos_drag_start, state.cursorpos_drag_start);
+	std::swap(_scroller_click_timeout, state.scroller_click_timeout);
 }

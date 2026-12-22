@@ -493,3 +493,24 @@ void UnpackNetworkCommand(const CommandPacket &cp)
 	auto args = EndianBufferReader::ToValue<typename CommandTraits<Tcmd>::Args>(cp.data);
 	Command<Tcmd>::PostFromNet(cp.err_msg, std::get<Tcb>(_callback_tuple), cp.my_cmd, args);
 }
+
+/**
+ * Warpzone: run a command of a replay or a watched game (warpzone_replay.cpp),
+ * the way a client runs one from the server: as a network command, no callback.
+ * @return False for a command id that does not exist.
+ */
+bool WarpzoneReplayExecute(Commands cmd, CompanyID company, StringID err, const CommandDataBuffer &data)
+{
+	if (cmd >= CMD_END) return false;
+	CommandPacket cp;
+	cp.cmd = cmd;
+	cp.company = company;
+	cp.err_msg = err;
+	cp.callback = nullptr;
+	cp.my_cmd = false;
+	cp.data = _cmd_dispatch[cmd].Sanitize(data);
+	Backup<CompanyID> cur_company(_current_company, company);
+	_cmd_dispatch[cmd].Unpack[0](cp);
+	cur_company.Restore();
+	return true;
+}
