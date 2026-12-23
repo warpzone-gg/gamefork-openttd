@@ -61,7 +61,7 @@ jobs:
 
   macos:
     needs: version
-    runs-on: macos-15  # builds arm64 and x86_64 (the Intel runners were not assigned at all on 2026-12-23)
+    runs-on: macos-15-intel  # builds arm64 and x86_64; neither runner kind is always available, the Intel ones more often
     steps:
       - uses: actions/checkout@v4
       - name: ninja and vcpkg
