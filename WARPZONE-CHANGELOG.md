@@ -1,5 +1,9 @@
 # Transport Tycoon Deluxe on Warpzone — changes for players
 
+## 0.7.1
+
+- The game is now listed as "OpenTTD Warpzone Edition", shown as an engine for Transport Tycoon Deluxe game files: it is OpenTTD, not the original game, and plays out of the box with the free OpenGFX sets.
+
 ## 0.7.0
 
 - Now on macOS too, for Apple Silicon and Intel Macs. The first time, open the app with a right-click and "Open" (it is not notarized by Apple).

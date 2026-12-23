@@ -1,4 +1,4 @@
-# Transport Tycoon Deluxe on Warpzone (gamefork of OpenTTD)
+# OpenTTD Warpzone Edition: Transport Tycoon Deluxe on Warpzone (gamefork of OpenTTD)
 
 > Forked from **[OpenTTD](https://github.com/OpenTTD/OpenTTD)** by the OpenTTD team and its contributors; all credit for the base game goes to them.
 

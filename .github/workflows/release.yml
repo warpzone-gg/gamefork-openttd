@@ -1,7 +1,7 @@
 # Release: a tag v<version> (= the VERSION file) builds every platform, creates the GitHub release
 # and publishes the same version on warpzone.gg (wz publish, repository secret WARPZONE_PUBLISH_TOKEN).
 # libwarpzone and wz come from the Warpzone platform's releases at the version pinned in
-# packaging/warpzone/libwarpzone-version. Run by hand (workflow_dispatch) it only builds.
+# packaging/warpzone/libwarpzone-version (wz: packaging/warpzone/wz-version). Run by hand (workflow_dispatch) it only builds.
 name: Release
 on:
   push:
@@ -143,7 +143,7 @@ jobs:
           ls -la out
       - name: wz
         run: |
-          W=$(tr -d ' \n' < packaging/warpzone/libwarpzone-version)
+          W=$(tr -d ' \n' < packaging/warpzone/wz-version)
           curl -fsSLo wz "$WARPZONE_RELEASES/v$W/wz-$W-x86_64-unknown-linux-musl"
           curl -fsSLo wz-SHA256SUMS "$WARPZONE_RELEASES/v$W/SHA256SUMS"
           grep " wz-$W-x86_64-unknown-linux-musl\$" wz-SHA256SUMS | sed "s/wz-$W-x86_64-unknown-linux-musl/wz/" | sha256sum -c
@@ -152,7 +152,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --title "Transport Tycoon Deluxe on Warpzone $V" --notes-file notes.md
+          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --title "OpenTTD Warpzone Edition $V" --notes-file notes.md
           gh release upload "v$V" out/* --clobber
       - name: Publish on warpzone.gg
         env:

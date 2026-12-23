@@ -1,11 +1,12 @@
 # Warpzone descriptor for Transport Tycoon Deluxe on OpenTTD (hosted releases on
 # warpzone.gg; the release workflow sends it with every release).
 id = "transport-tycoon-deluxe"
-name = "Transport Tycoon Deluxe"
+name = "OpenTTD Warpzone Edition"
+plays = "Transport Tycoon Deluxe"   # shown as "Engine for Transport Tycoon Deluxe game files"
 steamgriddb = 5254728   # Transport Tycoon Deluxe, https://www.steamgriddb.com/game/5254728
-tagline = "Build a transport empire by rail, road, sea and air, on OpenTTD"
+tagline = "Build a transport empire by rail, road, sea and air"
 description = """
-Transport Tycoon Deluxe as OpenTTD plays it: connect towns and industries with trains, buses, lorries, ships and aircraft, from 1950 into the future, in single player against AI companies or online with friends.
+OpenTTD, the open-source engine for Transport Tycoon Deluxe, with Warpzone online play: connect towns and industries with trains, buses, lorries, ships and aircraft, from 1950 into the future, in single player against AI companies or online with friends.
 
 Plays out of the box with the free OpenGFX graphics, OpenSFX sounds and OpenMSX music. If you own the original Transport Tycoon Deluxe (Windows or DOS edition), copy its data files into OpenTTD's baseset folder and pick them in Game Options for the original look and sound.
 
