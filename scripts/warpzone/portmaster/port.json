@@ -1,10 +1,10 @@
 {
   "version": 2,
   "name": "transporttycoon.zip",
-  "items": ["Transport Tycoon Deluxe.sh", "transporttycoon"],
+  "items": ["OpenTTD.sh", "transporttycoon"],
   "items_opt": [],
   "attr": {
-    "title": "Transport Tycoon Deluxe (OpenTTD)",
+    "title": "OpenTTD (Warpzone Edition)",
     "desc": "Build a transport empire by rail, road, sea and air. OpenTTD @VERSION@ (Warpzone build) with OpenGFX, OpenSFX and OpenMSX; plays with the controller.",
     "inst": "Ready to run. To use the original graphics, copy the Transport Tycoon Deluxe data files into transporttycoon/baseset.",
     "genres": ["strategy", "simulation"],

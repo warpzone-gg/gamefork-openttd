@@ -1,5 +1,5 @@
 /*
- * Warpzone: Transport Tycoon Deluxe (OpenTTD) for Android.
+ * Warpzone: OpenTTD Warpzone Edition for Android.
  * OpenTTD runs as libmain.so under SDL2's SDLActivity. On the first start of
  * a version the game files (assets/game) are unpacked into <files>/game,
  * where the native side looks for them. Uncaught Java exceptions and native

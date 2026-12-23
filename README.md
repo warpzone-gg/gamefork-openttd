@@ -1,4 +1,4 @@
-# OpenTTD Warpzone Edition: Transport Tycoon Deluxe on Warpzone (gamefork of OpenTTD)
+# OpenTTD Warpzone Edition (gamefork of OpenTTD)
 
 > Forked from **[OpenTTD](https://github.com/OpenTTD/OpenTTD)** by the OpenTTD team and its contributors; all credit for the base game goes to them.
 
@@ -39,13 +39,13 @@ You can also download a build from the [releases](https://github.com/warpzone-gg
 
 | Platform | Asset | Start |
 |---|---|---|
-| Linux (x86_64, glibc 2.36+) | `…-linux-x86_64.tar.gz` | `transport-tycoon-deluxe/transport-tycoon-deluxe.sh` |
-| Windows (x86_64) | `…-windows-x86_64.zip` | `transport-tycoon-deluxe/transport-tycoon-deluxe.exe` |
-| macOS (Apple Silicon and Intel) | `…-macos-universal.tar.gz` | `Transport Tycoon Deluxe.app` (see below) |
+| Linux (x86_64, glibc 2.36+) | `…-linux-x86_64.tar.gz` | `openttd/openttd.sh` |
+| Windows (x86_64) | `…-windows-x86_64.zip` | `openttd/openttd.exe` |
+| macOS (Apple Silicon and Intel) | `…-macos-universal.tar.gz` | `OpenTTD.app` (see below) |
 | Android 7+ (arm64) | `…-android.apk` | install the APK |
 | PortMaster handhelds (aarch64) | `…-portmaster.zip` | unpack into `ports/` |
 
-**macOS, first start:** the app is signed ad hoc but not notarized (there is no Apple developer account behind this project), so Gatekeeper blocks it the first time. Right-click (or Ctrl-click) the app, choose **Open**, then **Open** again; or run `xattr -dr com.apple.quarantine "Transport Tycoon Deluxe.app"` once.
+**macOS, first start:** the app is signed ad hoc but not notarized (there is no Apple developer account behind this project), so Gatekeeper blocks it the first time. Right-click (or Ctrl-click) the app, choose **Open**, then **Open** again; or run `xattr -dr com.apple.quarantine "OpenTTD.app"` once.
 
 **Original graphics and sounds (optional):** copy the data files of your own Transport Tycoon Deluxe (Windows or DOS edition: `TRG1R.GRF`, `TRGCR.GRF`, `TRGHR.GRF`, `TRGIR.GRF`, `TRGTR.GRF`, `SAMPLE.CAT` and the `gm/` folder) into the `baseset` folder of OpenTTD's personal folder (Linux `~/.local/share/openttd/baseset/`, Windows `Documents\OpenTTD\baseset\`, macOS `~/Documents/OpenTTD/baseset/`) and pick them in Game Options.
 

@@ -1,12 +1,12 @@
 #!/bin/bash
-# Build one release package of Transport Tycoon Deluxe (OpenTTD with Warpzone) into dist/.
+# Build one release package of OpenTTD Warpzone Edition into dist/.
 #   scripts/warpzone/build-release.sh linux|windows|macos|android|portmaster
 #
-#   linux       dist/transport-tycoon-deluxe-<V>-linux-x86_64.tar.gz   (Debian 12 or newer; bundles its libraries)
-#   windows     dist/transport-tycoon-deluxe-<V>-windows-x86_64.zip    (cross-built with mingw-w64, posix threads)
-#   macos       dist/transport-tycoon-deluxe-<V>-macos-universal.tar.gz (on macOS: vcpkg, arm64 + x86_64, ad-hoc signed)
-#   android     dist/transport-tycoon-deluxe-<V>-android.apk           (arm64-v8a, SDL2 activity)
-#   portmaster  dist/transport-tycoon-deluxe-<V>-portmaster.zip        (aarch64 Linux handhelds, cross-built with zig)
+#   linux       dist/openttd-warpzone-<V>-linux-x86_64.tar.gz   (Debian 12 or newer; bundles its libraries)
+#   windows     dist/openttd-warpzone-<V>-windows-x86_64.zip    (cross-built with mingw-w64, posix threads)
+#   macos       dist/openttd-warpzone-<V>-macos-universal.tar.gz (on macOS: vcpkg, arm64 + x86_64, ad-hoc signed)
+#   android     dist/openttd-warpzone-<V>-android.apk           (arm64-v8a, SDL2 activity)
+#   portmaster  dist/openttd-warpzone-<V>-portmaster.zip        (aarch64 Linux handhelds, cross-built with zig)
 #
 # Downloads (libwarpzone at the version in packaging/warpzone/libwarpzone-version,
 # the OpenGFX/OpenSFX/OpenMSX base sets, dependency sources) are checked against
@@ -20,7 +20,8 @@ set -euo pipefail
 P=$(cd "$(dirname "$0")/../.." && pwd); cd "$P"
 TARGET=${1:?usage: build-release.sh linux|windows|macos|android|portmaster}
 V=$(tr -d ' \n' < VERSION)
-NAME=transport-tycoon-deluxe
+NAME=openttd-warpzone   # release file prefix
+DIR=openttd            # the folder in the Linux/Windows packages
 D=${DEPS_DIR:-$P/.deps}
 J=$(nproc 2>/dev/null || sysctl -n hw.logicalcpu)
 W=$(tr -d ' \n' < packaging/warpzone/libwarpzone-version)
@@ -113,12 +114,12 @@ linux)
 		-DWARPZONE_KIT_DIR="$K" "${EXTRA[@]}" >/dev/null
 	cmake --build build/linux -j"$J" --target openttd
 	ST=$P/build/stage-linux; rm -rf "$ST"
-	(cd build/linux && cmake --install . --prefix "$ST/$NAME" >/dev/null)
-	rm -rf "$ST/$NAME/usr"
-	stage_data "$ST/$NAME"; stage_licences "$ST/$NAME" "$K"
-	cp scripts/warpzone/launch-linux.sh "$ST/$NAME/$NAME.sh"; chmod +x "$ST/$NAME/$NAME.sh"
+	(cd build/linux && cmake --install . --prefix "$ST/$DIR" >/dev/null)
+	rm -rf "$ST/$DIR/usr"
+	stage_data "$ST/$DIR"; stage_licences "$ST/$DIR" "$K"
+	cp scripts/warpzone/launch-linux.sh "$ST/$DIR/openttd.sh"; chmod +x "$ST/$DIR/openttd.sh"
 	OUT=dist/$NAME-$V-linux-x86_64.tar.gz
-	tar -C "$ST" -czf "$OUT" "$NAME"
+	tar -C "$ST" -czf "$OUT" "$DIR"
 	;;
 
 windows)
@@ -146,12 +147,11 @@ windows)
 		-DZLIB_LIBRARY="$PFX/lib/libz.a" -DHOST_BINARY_DIR="$H" -DWARPZONE_KIT_DIR="$K" >/dev/null
 	cmake --build build/windows -j"$J" --target openttd
 	ST=$P/build/stage-windows; rm -rf "$ST"
-	(cd build/windows && cmake --install . --prefix "$ST/$NAME" >/dev/null)
-	x86_64-w64-mingw32-strip "$ST/$NAME/openttd.exe"
-	mv "$ST/$NAME/openttd.exe" "$ST/$NAME/$NAME.exe"
-	stage_data "$ST/$NAME"; stage_licences "$ST/$NAME" "$K"
+	(cd build/windows && cmake --install . --prefix "$ST/$DIR" >/dev/null)
+	x86_64-w64-mingw32-strip "$ST/$DIR/openttd.exe"
+	stage_data "$ST/$DIR"; stage_licences "$ST/$DIR" "$K"
 	OUT=dist/$NAME-$V-windows-x86_64.zip
-	rm -f "$OUT"; (cd "$ST" && "$ZIP_CMD" -qr9 "$P/$OUT" "$NAME")
+	rm -f "$OUT"; (cd "$ST" && "$ZIP_CMD" -qr9 "$P/$OUT" "$DIR")
 	;;
 
 macos)
@@ -171,15 +171,15 @@ macos)
 	(cd build/macos-x86_64 && rm -rf _CPack_Packages bundles && cpack >/dev/null)
 	APP_SRC=$(ls -d build/macos-x86_64/_CPack_Packages/*/Bundle/openttd-*/OpenTTD.app | head -1)
 	ST=$P/build/stage-macos; rm -rf "$ST"; mkdir -p "$ST"
-	APP="$ST/Transport Tycoon Deluxe.app"
+	APP="$ST/OpenTTD.app"
 	cp -R "$APP_SRC" "$APP"
 	stage_data "$APP/Contents/Resources"; stage_licences "$APP/Contents/Resources" "$K"
-	plutil -replace CFBundleName -string "Transport Tycoon Deluxe" "$APP/Contents/Info.plist" 2>/dev/null || true
+	plutil -replace CFBundleName -string "OpenTTD" "$APP/Contents/Info.plist" 2>/dev/null || true
 	plutil -replace CFBundleIdentifier -string "gg.warpzone.transporttycoon" "$APP/Contents/Info.plist" 2>/dev/null || true
 	# Ad-hoc signature: no Apple developer account, so not notarized (see README: first start).
 	codesign --force --deep --sign - "$APP"
 	OUT=dist/$NAME-$V-macos-universal.tar.gz
-	tar -C "$ST" -czf "$OUT" "Transport Tycoon Deluxe.app"
+	tar -C "$ST" -czf "$OUT" "OpenTTD.app"
 	;;
 
 android)
@@ -300,14 +300,14 @@ portmaster)
 	rm -rf "$ST/$PORT/scripts"
 	rm -f "$ST/$PORT/baseset/"*.ttf
 	cp COPYING.md "$ST/$PORT/"
-	cp "$B/game/openttd" "$ST/$PORT/$NAME"
-	"$ZIG" objcopy --strip-all "$ST/$PORT/$NAME" "$ST/$PORT/$NAME.stripped" 2>/dev/null && mv "$ST/$PORT/$NAME.stripped" "$ST/$PORT/$NAME" || true
-	chmod +x "$ST/$PORT/$NAME"
+	cp "$B/game/openttd" "$ST/$PORT/openttd"
+	"$ZIG" objcopy --strip-all "$ST/$PORT/openttd" "$ST/$PORT/openttd.stripped" 2>/dev/null && mv "$ST/$PORT/openttd.stripped" "$ST/$PORT/openttd" || true
+	chmod +x "$ST/$PORT/openttd"
 	sed "s/@VERSION@/$V/" scripts/warpzone/portmaster/port.json > "$ST/$PORT/port.json"
-	cp "scripts/warpzone/portmaster/Transport Tycoon Deluxe.sh" "$ST/"
-	chmod +x "$ST/Transport Tycoon Deluxe.sh"
+	cp "scripts/warpzone/portmaster/OpenTTD.sh" "$ST/"
+	chmod +x "$ST/OpenTTD.sh"
 	OUT=dist/$NAME-$V-portmaster.zip
-	rm -f "$OUT"; (cd "$ST" && "$ZIP_CMD" -qr9 "$P/$OUT" "Transport Tycoon Deluxe.sh" "$PORT")
+	rm -f "$OUT"; (cd "$ST" && "$ZIP_CMD" -qr9 "$P/$OUT" "OpenTTD.sh" "$PORT")
 	;;
 
 *)

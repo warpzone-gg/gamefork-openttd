@@ -1,5 +1,5 @@
-Transport Tycoon Deluxe on Warpzone
-===================================
+OpenTTD Warpzone Edition
+========================
 
 This is OpenTTD, the open-source remake of Transport Tycoon Deluxe
 (GPL version 2, see COPYING.md), packaged for the Warpzone launcher.

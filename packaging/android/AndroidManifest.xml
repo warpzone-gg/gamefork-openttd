@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Warpzone: Transport Tycoon Deluxe (OpenTTD) for Android, built by scripts/warpzone/build-release.sh android. -->
+<!-- Warpzone: OpenTTD Warpzone Edition for Android, built by scripts/warpzone/build-release.sh android. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="gg.warpzone.transporttycoon"
     android:versionCode="@VERSION_CODE@"

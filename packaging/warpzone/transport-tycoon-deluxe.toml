@@ -1,4 +1,4 @@
-# Warpzone descriptor for Transport Tycoon Deluxe on OpenTTD (hosted releases on
+# Warpzone descriptor for OpenTTD Warpzone Edition (plays Transport Tycoon Deluxe) (hosted releases on
 # warpzone.gg; the release workflow sends it with every release).
 id = "transport-tycoon-deluxe"
 name = "OpenTTD Warpzone Edition"
@@ -22,10 +22,10 @@ status = "preview"
 hosted = true
 prerelease = true
 unpack = "extract"
-assets = { linux = "transport-tycoon-deluxe-*-linux-x86_64.tar.gz", deck = "transport-tycoon-deluxe-*-linux-x86_64.tar.gz", windows = "transport-tycoon-deluxe-*-windows-x86_64.zip", macos = "transport-tycoon-deluxe-*-macos-universal.tar.gz", android = "transport-tycoon-deluxe-*-android.apk", portmaster = "transport-tycoon-deluxe-*-portmaster.zip" }
+assets = { linux = "openttd-warpzone-*-linux-x86_64.tar.gz", deck = "openttd-warpzone-*-linux-x86_64.tar.gz", windows = "openttd-warpzone-*-windows-x86_64.zip", macos = "openttd-warpzone-*-macos-universal.tar.gz", android = "openttd-warpzone-*-android.apk", portmaster = "openttd-warpzone-*-portmaster.zip" }
 
 [launch]
-exec = { linux = "transport-tycoon-deluxe/transport-tycoon-deluxe.sh", deck = "transport-tycoon-deluxe/transport-tycoon-deluxe.sh", windows = "transport-tycoon-deluxe/transport-tycoon-deluxe.exe", macos = "Transport Tycoon Deluxe.app/Contents/MacOS/openttd", android = "gg.warpzone.transporttycoon" }
+exec = { linux = "openttd/openttd.sh", deck = "openttd/openttd.sh", windows = "openttd/openttd.exe", macos = "OpenTTD.app/Contents/MacOS/openttd", android = "gg.warpzone.transporttycoon" }
 args = []
 join = ["--warpzone-join", "{room}"]
 host = ["--warpzone-host"]

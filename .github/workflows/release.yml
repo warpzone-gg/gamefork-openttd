@@ -10,7 +10,8 @@ on:
 
 env:
   WARPZONE_RELEASES: https://github.com/warpzone-gg/warpzone/releases/download
-  NAME: transport-tycoon-deluxe
+  NAME: transport-tycoon-deluxe   # the Warpzone game id
+  ASSET: openttd-warpzone          # prefix of the release files
 
 jobs:
   version:
@@ -133,11 +134,11 @@ jobs:
       - name: Assets and notes
         run: |
           mkdir -p out
-          find artifacts -type f -name "$NAME-$V-*" -exec mv {} out/ \;
+          find artifacts -type f -name "$ASSET-$V-*" -exec mv {} out/ \;
           for a in linux-x86_64.tar.gz windows-x86_64.zip macos-universal.tar.gz android.apk portmaster.zip; do
-            [ -f "out/$NAME-$V-$a" ] || { echo "missing $NAME-$V-$a" >&2; exit 1; }
+            [ -f "out/$ASSET-$V-$a" ] || { echo "missing $ASSET-$V-$a" >&2; exit 1; }
           done
-          (cd out && sha256sum "$NAME"-* > SHA256SUMS)
+          (cd out && sha256sum "$ASSET"-* > SHA256SUMS)
           sed -n "/^## $V\$/,/^## /p" WARPZONE-CHANGELOG.md | sed '1d;/^## /d' > notes.md
           [ -s notes.md ]
           ls -la out
@@ -161,5 +162,5 @@ jobs:
         run: |
           [ -n "$WARPZONE_PUBLISH_TOKEN" ] || { echo "secret WARPZONE_PUBLISH_TOKEN is missing" >&2; exit 1; }
           ./wz publish "$NAME" "$V" --prerelease --notes notes.md \
-            --descriptor "packaging/warpzone/$NAME.toml" out/"$NAME-$V"-*
+            --descriptor "packaging/warpzone/$NAME.toml" out/"$ASSET-$V"-*
           curl -fsS "$WARPZONE_SERVER/api/v1/games/$NAME/releases/$V" | head -c 600; echo

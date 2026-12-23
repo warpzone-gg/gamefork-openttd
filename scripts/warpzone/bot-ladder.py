@@ -25,7 +25,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 POOL = os.path.join(ROOT, "packaging", "warpzone", "warpzone-bots.json")
-STAGE = os.path.join(ROOT, "build", "stage-linux", "transport-tycoon-deluxe")
+STAGE = os.path.join(ROOT, "build", "stage-linux", "openttd")
 TICKS_PER_YEAR = 74 * 365
 
 CONFIG = """[misc]

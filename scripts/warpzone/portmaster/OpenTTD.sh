@@ -1,5 +1,5 @@
 #!/bin/bash
-# PortMaster launcher: Transport Tycoon Deluxe (OpenTTD, Warpzone build).
+# PortMaster launcher: OpenTTD Warpzone Edition.
 XDG_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}
 if [ -d "/opt/system/Tools/PortMaster/" ]; then
   controlfolder="/opt/system/Tools/PortMaster"
@@ -25,8 +25,8 @@ export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 export WARPZONE_HANDHELD=1
 [ "${ANALOG_STICKS:-2}" = "0" ] && export WARPZONE_DPAD_CURSOR=1
 
-$ESUDO chmod +x "$GAMEDIR/transport-tycoon-deluxe"
-./transport-tycoon-deluxe -r "${DISPLAY_WIDTH}x${DISPLAY_HEIGHT}" -m null > "$GAMEDIR/log.txt" 2>&1
+$ESUDO chmod +x "$GAMEDIR/openttd"
+./openttd -r "${DISPLAY_WIDTH}x${DISPLAY_HEIGHT}" -m null > "$GAMEDIR/log.txt" 2>&1
 
 $ESUDO systemctl restart oga_events 2>/dev/null &
 type pm_finish >/dev/null 2>&1 && pm_finish

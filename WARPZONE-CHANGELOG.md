@@ -1,4 +1,8 @@
-# Transport Tycoon Deluxe on Warpzone — changes for players
+# OpenTTD Warpzone Edition — changes for players
+
+## 0.7.2
+
+- The app is now called "OpenTTD": on Android (home screen and app list), on macOS (OpenTTD.app) and on PortMaster handhelds (OpenTTD.sh). The download files are named openttd-warpzone-…; saves, settings and mods stay where they were.
 
 ## 0.7.1
 

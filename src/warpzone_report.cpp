@@ -68,7 +68,7 @@ void WarpzoneReportCrash(const nlohmann::json &survey)
 	detail["os"] = OsName();
 	std::string detail_text = detail.dump(1);
 	if (detail_text.size() > 12000) detail_text.resize(12000);
-	std::string title = "Transport Tycoon Deluxe (OpenTTD) crashed: " + reason.substr(0, 120);
+	std::string title = "OpenTTD Warpzone Edition crashed: " + reason.substr(0, 120);
 
 #ifdef __ANDROID__
 	/* The activity sends it on the next start (BuildInfo.SERVER + /api/v1/feedback). */
